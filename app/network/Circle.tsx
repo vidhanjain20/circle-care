@@ -1,45 +1,56 @@
 "use client";
-// Gerald's circle as free-floating portraits joined by thick ribbons.
-// Every position is a spring, so searching, answering and dragging flow into one another.
-import { useEffect, useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+// Gerald's circle as a live force-directed graph, in the spirit of Obsidian's graph view.
+// People, groups and facts are all real fields from the demo data; nothing is invented.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HelpRequest, Invite, State } from "@/lib/types";
 
-export const SEARCH_MS = 3800;
-export const LOOK: Record<Invite["status"], { word: string; colour: string; dash?: string; width: number }> = {
-  asked: { word: "Asked", colour: "#0b3d91", dash: "26 20", width: 13 },
-  accepted: { word: "Said yes ✓", colour: "#146c2e", width: 22 },
-  declined: { word: "Can't today", colour: "#9a4a00", dash: "1 24", width: 13 },
+export const SEARCH_MS = 4800;
+export const LOOK: Record<Invite["status"], { word: string; colour: string; dash?: number[]; width: number }> = {
+  asked: { word: "Asked", colour: "#0b3d91", dash: [12, 9], width: 5 },
+  accepted: { word: "Said yes ✓", colour: "#146c2e", width: 9 },
+  declined: { word: "Can't today", colour: "#9a4a00", dash: [1, 11], width: 5 },
   covered: { word: "Covered", colour: "#595959", width: 0 },
   expired: { word: "No answer", colour: "#595959", width: 0 },
 };
 
-const HOME = { x: 450, y: 385 };
-// Loose, uneven seats. People are placed by hand so nothing looks like a diagram.
-const SEAT: Record<string, [number, number]> = {
-  priya: [368, 104], nikki: [705, 232], lee: [722, 548], jo: [462, 650], ade: [172, 575], sam: [180, 232],
-};
-const BLOB = ["#c9d8ef", "#f4cbb2", "#cfe3c8"];
-
-type Body = { x: number; y: number; vx: number; vy: number };
+type Kind = "elder" | "hub" | "person" | "fact";
+type Node = { id: string; kind: Kind; label: string; x: number; y: number; vx: number; vy: number; glow: number };
+type Link = { a: string; b: string; length: number; strength: number };
 type Props = { state: State; request?: HelpRequest; searching: boolean; focus: string | null; onFocus: (id: string) => void; onSearchDone: () => void };
 
-function seat(id: string, i: number): [number, number] {
-  return SEAT[id] ?? [HOME.x + Math.cos(i * 2.4) * 290, HOME.y + Math.sin(i * 2.4) * 260];
-}
+const HUBS = [
+  { id: "hub1", label: "Family", angle: -1.57 },
+  { id: "hub2", label: "Friends and neighbours", angle: 0.5 },
+  { id: "hub3", label: "Community", angle: 2.65 },
+];
 
-function ribbon(b: Body, sway: number) {
-  const dx = b.x - HOME.x, dy = b.y - HOME.y;
-  const nx = -dy * sway, ny = dx * sway;
-  return `M ${HOME.x} ${HOME.y} C ${HOME.x + dx * 0.3 + nx} ${HOME.y + dy * 0.3 + ny}, ${HOME.x + dx * 0.7 - nx} ${HOME.y + dy * 0.7 - ny}, ${b.x} ${b.y}`;
+function graphOf(state: State) {
+  const facts: [string, string, (p: State["people"][number]) => boolean][] = [
+    ["free", "Free today", (p) => p.available],
+    ["near", "Within 2 km", (p) => p.km <= 2],
+    ["far", "Lives far away", (p) => p.km > 25],
+    ["visit", "Can visit (demo check)", (p) => p.tier < 3 || p.dbsChecked],
+    ["pro", "Professional (demo)", (p) => p.verifiedProfessional],
+  ];
+  const nodes: { id: string; kind: Kind; label: string; angle: number; reach: number }[] = [
+    { id: "elder", kind: "elder", label: `${state.elder.name}, ${state.elder.age}`, angle: 0, reach: 0 },
+    ...HUBS.map((h) => ({ id: h.id, kind: "hub" as const, label: h.label, angle: h.angle, reach: 130 })),
+    ...state.people.map((p, i) => ({ id: p.id, kind: "person" as const, label: p.name, angle: HUBS[p.tier - 1].angle + ((i % 3) - 1) * 0.55, reach: 260 })),
+    ...facts.filter(([, , has]) => state.people.some(has)).map(([id, label], i) => ({ id, kind: "fact" as const, label, angle: i * 1.31 + 0.4, reach: 390 })),
+  ];
+  const links: Link[] = [
+    ...HUBS.map((h) => ({ a: "elder", b: h.id, length: 135, strength: 0.05 })),
+    ...state.people.map((p) => ({ a: `hub${p.tier}`, b: p.id, length: 120, strength: 0.05 })),
+    ...facts.flatMap(([id, , has]) => state.people.filter(has).map((p) => ({ a: p.id, b: id, length: 175, strength: 0.006 }))),
+  ];
+  return { nodes, links };
 }
 
 export default function Circle(props: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef(props);
-  const bodies = useRef(new Map<string, Body>());
-  const nodes = useRef(new Map<string, SVGGElement>());
-  const paths = useRef(new Map<string, SVGPathElement>());
-  const drag = useRef<{ id: string; dx: number; dy: number; moved: number } | null>(null);
-  const svg = useRef<SVGSVGElement>(null);
+  const recentre = useRef(() => {});
+  const [moved, setMoved] = useState(false);
   useLayoutEffect(() => { live.current = props; });
 
   const searchKey = props.searching ? props.request?.id : null;
@@ -54,132 +65,236 @@ export default function Circle(props: Props) {
     return () => { clearTimeout(timer); window.removeEventListener("keydown", key); };
   }, [searchKey]);
 
-  useLayoutEffect(() => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0, previous = performance.now();
-    const tick = (time: number) => {
-      const { state, request, searching } = live.current;
-      const dt = Math.min(Math.max(time - previous, 0) / 1000, 1 / 30);
-      previous = time;
-      const t = Math.max(0, time - searchStart.current) / 1000;
-      const progress = Math.min(1, t / (SEARCH_MS / 1000));
-      state.people.forEach((p, i) => {
-        const [sx, sy] = seat(p.id, i);
-        let b = bodies.current.get(p.id);
-        if (!b) bodies.current.set(p.id, (b = { x: sx, y: sy, vx: 0, vy: 0 }));
-        const invite = request?.invites.find((x) => x.personId === p.id);
-        const out = request?.candidates.some((c) => c.personId === p.id && !c.eligible);
-        // Where this person is heading: closer when they say yes, further when they cannot help.
-        const pull = invite?.status === "accepted" ? 0.66 : invite?.status === "declined" ? 1.06 : out ? 1.07 : 1;
-        let tx = HOME.x + (sx - HOME.x) * pull, ty = HOME.y + (sy - HOME.y) * pull, response = 0.55, damping = 0.9;
-        if (searching) {
-          // One continuous swirl that tightens, opens and loosens, each person on their own path.
-          const base = Math.atan2(sy - HOME.y, sx - HOME.x);
-          const turn = Math.sin(progress * Math.PI) * 3.4 + Math.sin(t * 2.3 + i * 1.7) * 0.45;
-          const reach = 235 + Math.sin(t * 3.6 + i * 2.2) * 85 - Math.sin(progress * Math.PI * 3) * 45;
-          tx = HOME.x + Math.cos(base + turn) * reach * 1.15;
-          ty = HOME.y + Math.sin(base + turn) * reach * 0.95;
-          response = 0.5; damping = 0.75;
+  useEffect(() => {
+    const el = canvas.current!, ctx = el.getContext("2d")!;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const nodes = new Map<string, Node>();
+    const faces = new Map<string, HTMLImageElement>();
+    const camera = { x: 0, y: 0, zoom: 1 };
+    let manual = false, hover: string | null = null, frame = 0, previous = performance.now(), lastSearch = false;
+    let hold: { id: string | null; sx: number; sy: number; moved: number } | null = null;
+    let links: Link[] = [];
+
+    const sync = () => {
+      const g = graphOf(live.current.state);
+      links = g.links;
+      for (const n of g.nodes) {
+        const existing = nodes.get(n.id);
+        if (existing) existing.label = n.label;
+        else nodes.set(n.id, { id: n.id, kind: n.kind, label: n.label, x: Math.cos(n.angle) * n.reach, y: Math.sin(n.angle) * n.reach * 0.8, vx: 0, vy: 0, glow: 1 });
+        if ((n.kind === "person" || n.kind === "elder") && !faces.has(n.id)) {
+          const img = new Image();
+          img.src = `/avatars/${n.kind === "elder" ? live.current.state.elder.id : n.id}.svg`;
+          faces.set(n.id, img);
         }
-        const held = drag.current?.id === p.id;
-        if (!held) {
-          if (still.matches) { b.x = tx; b.y = ty; b.vx = b.vy = 0; }
-          else {
-            const k = (2 * Math.PI / response) ** 2, c = 2 * damping * Math.sqrt(k);
-            for (let n = 0; n < 3; n++) {
-              b.vx += (k * (tx - b.x) - c * b.vx) * (dt / 3);
-              b.vy += (k * (ty - b.y) - c * b.vy) * (dt / 3);
-              b.x += b.vx * (dt / 3);
-              b.y += b.vy * (dt / 3);
-            }
+      }
+    };
+
+    const simulate = (t: number) => {
+      const { request, searching } = live.current;
+      const list = [...nodes.values()];
+      const storm = searching ? Math.max(0, 1 - t / 1.7) : 0;
+      const force = new Map(list.map((n) => [n.id, { x: -n.x * 0.0022, y: -n.y * 0.0034 }]));
+      for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+        const a = list[i], b = list[j];
+        const dx = a.x - b.x || 0.5, dy = a.y - b.y || 0.5, d2 = Math.max(dx * dx + dy * dy, 400), d = Math.sqrt(d2);
+        const push = (a.kind === "fact" || b.kind === "fact" ? 5200 : 9000) * (1 + storm * 1.8) / d2;
+        force.get(a.id)!.x += (dx / d) * push; force.get(a.id)!.y += (dy / d) * push;
+        force.get(b.id)!.x -= (dx / d) * push; force.get(b.id)!.y -= (dy / d) * push;
+      }
+      const spring = (a: Node, b: Node, length: number, strength: number) => {
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, pull = (d - length) * strength;
+        force.get(a.id)!.x += (dx / d) * pull; force.get(a.id)!.y += (dy / d) * pull;
+        force.get(b.id)!.x -= (dx / d) * pull; force.get(b.id)!.y -= (dy / d) * pull;
+      };
+      for (const l of links) spring(nodes.get(l.a)!, nodes.get(l.b)!, l.length * (searching ? 1 + 0.4 * Math.sin(t * 5 + l.length + l.b.length) * (1 - t / 5) : 1), l.strength);
+      if (!searching) for (const i of request?.invites ?? []) {
+        const n = nodes.get(i.personId);
+        if (n && i.status === "accepted") spring(nodes.get("elder")!, n, 120, 0.09);
+        if (n && i.status === "asked") spring(nodes.get("elder")!, n, 215, 0.018);
+      }
+      for (const n of list) {
+        if (hold?.id === n.id) { n.vx = n.vy = 0; continue; }
+        const f = force.get(n.id)!;
+        if (searching) { // a swirl that winds down as the answer forms
+          const spin = 0.011 * Math.max(0, 1 - t / 3.8) * (n.kind === "fact" ? -1 : 1);
+          f.x += -n.y * spin; f.y += n.x * spin;
+        }
+        if (n.kind === "elder") { f.x -= n.x * 0.12; f.y -= n.y * 0.12; }
+        n.vx = (n.vx + f.x) * 0.84; n.vy = (n.vy + f.y) * 0.84;
+        const speed = Math.hypot(n.vx, n.vy);
+        if (speed > 14) { n.vx *= 14 / speed; n.vy *= 14 / speed; }
+        n.x += n.vx; n.y += n.vy;
+      }
+    };
+
+    const size = () => el.getBoundingClientRect();
+    const screen = (n: { x: number; y: number }) => ({ x: (n.x - camera.x) * camera.zoom + size().width / 2, y: (n.y - camera.y) * camera.zoom + size().height / 2 });
+    const world = (x: number, y: number) => ({ x: (x - size().width / 2) / camera.zoom + camera.x, y: (y - size().height / 2) / camera.zoom + camera.y });
+
+    const draw = (time: number) => {
+      sync();
+      const { state, request, searching, focus } = live.current;
+      const t = searching ? Math.max(0, time - searchStart.current) / 1000 : 99;
+      if (searching && !lastSearch && !still) for (const n of nodes.values()) { n.vx += (Math.random() - 0.5) * 26; n.vy += (Math.random() - 0.5) * 26; }
+      lastSearch = searching;
+      const steps = Math.min(3, Math.max(1, Math.round((time - previous) / 16.7)));
+      previous = time;
+      for (let i = 0; i < steps; i++) simulate(t);
+
+      const box = size(), ratio = window.devicePixelRatio || 1;
+      if (el.width !== Math.round(box.width * ratio) || el.height !== Math.round(box.height * ratio)) { el.width = Math.round(box.width * ratio); el.height = Math.round(box.height * ratio); }
+      if (!manual) { // keep the whole graph in view, easing as it changes shape
+        const xs = [...nodes.values()].map((n) => n.x), ys = [...nodes.values()].map((n) => n.y);
+        const zoom = Math.min(1.35, (box.width - 150) / (Math.max(...xs) - Math.min(...xs)), (box.height - 120) / (Math.max(...ys) - Math.min(...ys)));
+        const ease = still ? 1 : 0.07;
+        camera.x += ((Math.max(...xs) + Math.min(...xs)) / 2 - camera.x) * ease;
+        camera.y += ((Math.max(...ys) + Math.min(...ys)) / 2 + 8 - camera.y) * ease;
+        camera.zoom += (zoom - camera.zoom) * ease;
+      }
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, box.width, box.height);
+      const z = camera.zoom;
+
+      // While searching, people are checked one at a time.
+      const checked = new Set(state.people.filter((_, i) => !searching || t > 1.3 + i * 0.38).map((p) => p.id));
+      const current = searching ? state.people[Math.floor((t - 1.3) / 0.38) + 0]?.id : undefined;
+      const spot = hover ?? focus;
+      const near = new Set<string>();
+      if (spot) { near.add(spot); for (const l of links) { if (l.a === spot) near.add(l.b); if (l.b === spot) near.add(l.a); } if (nodes.get(spot)?.kind === "person") near.add("elder"); }
+      for (const n of nodes.values()) {
+        const person = n.kind === "person";
+        const out = person && checked.has(n.id) && request?.candidates.some((c) => c.personId === n.id && !c.eligible);
+        const goal = spot ? (near.has(n.id) ? 1 : 0.12) : out && !searching ? 0.5 : 1;
+        n.glow += (goal - n.glow) * 0.14;
+      }
+
+      const stroke = (a: Node, b: Node, colour: string, width: number, alpha: number, dash: number[] = [], offset = 0) => {
+        const p = screen(a), q = screen(b);
+        ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.lineCap = "round";
+        ctx.setLineDash(dash); ctx.lineDashOffset = offset;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.setLineDash([]);
+      };
+      const pulse = (a: Node, b: Node, colour: string, at: number, radius: number) => {
+        const p = screen(a), q = screen(b);
+        ctx.globalAlpha = Math.sin(at * Math.PI); ctx.fillStyle = colour;
+        ctx.beginPath(); ctx.arc(p.x + (q.x - p.x) * at, p.y + (q.y - p.y) * at, radius * z, 0, Math.PI * 2); ctx.fill();
+      };
+
+      for (const l of links) {
+        const a = nodes.get(l.a)!, b = nodes.get(l.b)!;
+        const lit = spot && (l.a === spot || l.b === spot);
+        const checking = searching && (l.a === current || l.b === current);
+        stroke(a, b, lit || checking ? "#0b3d91" : "#6b6258", (l.strength > 0.01 ? 2 : 1.2) * (lit || checking ? 1.8 : 1), Math.min(a.glow, b.glow) * (lit || checking ? 0.85 : l.strength > 0.01 ? 0.4 : 0.2));
+        if (!still && searching) pulse(a, b, "#0b3d91", (time / 520 + l.b.length * 0.17 + l.a.length * 0.31) % 1, checking ? 5 : 2.6);
+      }
+      const elder = nodes.get("elder")!;
+      if (!searching) for (const i of request?.invites ?? []) {
+        const n = nodes.get(i.personId), look = LOOK[i.status];
+        if (!n || !look.width) continue;
+        stroke(elder, n, look.colour, look.width * z, n.glow, look.dash?.map((v) => v * z), i.status === "asked" && !still ? -time / 28 : 0);
+        if (!still && (i.status === "asked" || i.status === "accepted")) for (const k of [0, 0.5]) pulse(i.status === "asked" ? elder : n, i.status === "asked" ? n : elder, look.colour, (time / 1100 + k) % 1, 7);
+      }
+
+      const label = (text: string, x: number, y: number, px: number, weight: number, colour: string, alpha: number) => {
+        ctx.globalAlpha = alpha; ctx.font = `${weight} ${px}px system-ui`; ctx.textAlign = "center";
+        ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#fffbf5"; ctx.strokeText(text, x, y);
+        ctx.fillStyle = colour; ctx.fillText(text, x, y);
+      };
+      const order = request?.candidates.filter((c) => c.eligible).sort((a, b) => b.score - a.score).map((c) => c.personId) ?? [];
+      const rank = (n: Node) => ({ fact: 0, hub: 1, person: 2, elder: 3 })[n.kind];
+      for (const n of [...nodes.values()].sort((a, b) => rank(a) - rank(b))) {
+        const p = screen(n);
+        if (n.kind === "fact" || n.kind === "hub") {
+          const r = (n.kind === "hub" ? 13 : 8) * z * (hover === n.id ? 1.4 : 1);
+          ctx.globalAlpha = n.glow; ctx.fillStyle = hover === n.id ? "#0b3d91" : n.kind === "hub" ? "#b79f80" : "#9a9187";
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+          label(n.label, p.x, p.y + r + 15, Math.max(11, 13 * z), n.kind === "hub" ? 800 : 500, "#4a443d", n.glow);
+          continue;
+        }
+        const invite = request?.invites.find((i) => i.personId === n.id);
+        const candidate = request?.candidates.find((c) => c.personId === n.id);
+        const done = checked.has(n.id);
+        const out = n.kind === "person" && done && candidate && !candidate.eligible;
+        const look = !searching && invite ? LOOK[invite.status] : undefined;
+        const lift = n.id === current ? 1.28 : hover === n.id ? 1.14 : look?.word.startsWith("Said") ? 1.18 : 1;
+        const r = (n.kind === "elder" ? 50 : 34) * z * lift;
+        const quiet = out || (!searching && (invite?.status === "covered" || invite?.status === "expired"));
+        const ring = n.kind === "elder" ? "#0b3d91" : look && !quiet ? look.colour : searching && done && candidate?.eligible ? "#0b3d91" : "#ffffff";
+        ctx.globalAlpha = n.glow;
+        ctx.fillStyle = ring; ctx.beginPath(); ctx.arc(p.x, p.y, r + 6 * z, 0, Math.PI * 2); ctx.fill();
+        const face = faces.get(n.id);
+        ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.clip();
+        ctx.filter = quiet ? "grayscale(1) opacity(0.55)" : "none";
+        if (face?.complete && face.naturalWidth) ctx.drawImage(face, p.x - r, p.y - r, r * 2, r * 2);
+        ctx.restore(); ctx.filter = "none";
+        label(n.label, p.x, p.y + r + 22 * Math.max(z, 0.8), Math.max(13, (n.kind === "elder" ? 19 : 18) * z), 800, "#1a1a1a", Math.max(n.glow, 0.25));
+        if (n.kind === "person" && request && done) {
+          const word = out ? candidate.reasons[0] : look ? look.word : searching ? "Can help" : request.status === "matching" ? "Next in line" : "Not needed";
+          label(word.length > 30 ? `${word.slice(0, 29)}…` : word, p.x, p.y + r + 39 * Math.max(z, 0.8), Math.max(11, 13 * z), 700, out ? "#595959" : look?.colour ?? "#0b3d91", Math.max(n.glow, 0.25));
+          const place = order.indexOf(n.id);
+          if (searching && t > 3.8 && place >= 0) {
+            ctx.globalAlpha = 1; ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.arc(p.x + r * 0.8, p.y - r * 0.8, 14 * z, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff"; ctx.font = `800 ${15 * z}px system-ui`; ctx.textAlign = "center"; ctx.fillText(String(place + 1), p.x + r * 0.8, p.y - r * 0.8 + 5 * z);
           }
         }
-        nodes.current.get(p.id)?.setAttribute("transform", `translate(${b.x} ${b.y})`);
-        const sway = searching ? Math.sin(t * 4 + i) * 0.34 : (i % 2 ? 0.13 : -0.13) - (b.vx + b.vy) * 0.00012;
-        paths.current.get(p.id)?.setAttribute("d", ribbon(b, sway));
-      });
-      frame = requestAnimationFrame(tick);
+      }
+      if (searching) {
+        const who = state.people.find((p) => p.id === current)?.name;
+        const caption = t < 1.3 ? "Opening up the circle" : who ? `Checking ${who}: distance, availability, trust` : "Putting them in order";
+        ctx.globalAlpha = 1; ctx.textAlign = "left"; ctx.font = "800 17px system-ui"; ctx.fillStyle = "#0b3d91"; ctx.fillText(caption, 4, 20);
+      }
+      ctx.globalAlpha = 1;
+      frame = requestAnimationFrame(draw);
     };
-    tick(previous);
-    return () => cancelAnimationFrame(frame);
+
+    const at = (e: { clientX: number; clientY: number }) => { const b = size(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    const pick = (x: number, y: number) => [...nodes.values()].reverse().find((n) => { const p = screen(n); return Math.hypot(p.x - x, p.y - y) < (n.kind === "elder" ? 56 : n.kind === "person" ? 40 : 18) * Math.max(camera.zoom, 0.8); })?.id ?? null;
+    const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); const p = at(e); hold = { id: pick(p.x, p.y), sx: p.x, sy: p.y, moved: 0 }; };
+    const move = (e: PointerEvent) => {
+      const p = at(e);
+      if (!hold) { hover = pick(p.x, p.y); el.style.cursor = hover ? "pointer" : "grab"; return; }
+      hold.moved += Math.hypot(p.x - hold.sx, p.y - hold.sy);
+      if (hold.id) { const n = nodes.get(hold.id)!, w = world(p.x, p.y); n.x = w.x; n.y = w.y; hover = hold.id; }
+      else { camera.x -= (p.x - hold.sx) / camera.zoom; camera.y -= (p.y - hold.sy) / camera.zoom; manual = true; setMoved(true); }
+      hold.sx = p.x; hold.sy = p.y; el.style.cursor = "grabbing";
+    };
+    const up = () => {
+      if (hold && hold.moved < 6) {
+        if (hold.id && nodes.get(hold.id)?.kind === "person") live.current.onFocus(hold.id);
+        else if (!hold.id && live.current.focus) live.current.onFocus(live.current.focus);
+      }
+      hold = null;
+    };
+    const leave = () => { if (!hold) hover = null; };
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const p = at(e), before = world(p.x, p.y);
+      camera.zoom = Math.min(2.4, Math.max(0.45, camera.zoom * Math.exp(-e.deltaY * 0.0015)));
+      const after = world(p.x, p.y);
+      camera.x += before.x - after.x; camera.y += before.y - after.y;
+      manual = true; setMoved(true);
+    };
+    recentre.current = () => { manual = false; setMoved(false); };
+
+    sync();
+    for (let i = 0; i < 350; i++) simulate(99); // arrive already settled
+    el.addEventListener("pointerdown", down); el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("pointerleave", leave);
+    el.addEventListener("wheel", wheel, { passive: false });
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("pointerdown", down); el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("wheel", wheel);
+    };
   }, []);
 
-  const point = (e: ReactPointerEvent) => {
-    const m = svg.current!.getScreenCTM()!.inverse();
-    return new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
-  };
-  const { state, request, searching, focus } = props;
-
   return (
-    <svg ref={svg} viewBox="0 20 900 765" className="h-full max-h-[calc(100vh-165px)] w-full touch-none select-none" role="group" aria-label="Gerald's circle. The list beside this picture gives the same information in words.">
-      <defs><clipPath id="face"><circle r="54" /></clipPath><clipPath id="elder"><circle r="82" /></clipPath></defs>
-      {/* Soft flat shapes behind the circle, like cut paper. */}
-      <path d="M170 160C330 40 640 60 770 220S800 600 620 690 230 720 130 580 40 260 170 160Z" fill={BLOB[0]} opacity="0.28" />
-      <path d="M300 215C440 160 640 235 640 390S540 585 390 560 235 470 232 375 220 247 300 215Z" fill={BLOB[1]} opacity="0.32" />
-
-      {state.people.map((p) => {
-        const invite = request?.invites.find((x) => x.personId === p.id);
-        const look = invite && LOOK[invite.status];
-        const dim = focus && focus !== p.id ? 0.15 : 1;
-        return (
-          <path key={p.id} ref={(el) => { if (el) paths.current.set(p.id, el); }} fill="none" strokeLinecap="round"
-            stroke={searching ? "#0b3d91" : look?.colour ?? "#0b3d91"}
-            strokeWidth={searching ? 16 : look?.width ?? 0}
-            strokeDasharray={searching ? undefined : look?.dash}
-            opacity={(searching ? 0.2 : 1) * dim}
-            className={`ribbon ${!searching && invite?.status === "asked" ? "march" : ""}`} />
-        );
-      })}
-
-      {state.people.map((p) => {
-        const invite = request?.invites.find((x) => x.personId === p.id);
-        const candidate = request?.candidates.find((c) => c.personId === p.id);
-        const out = !searching && !!candidate && !candidate.eligible;
-        const look = invite && LOOK[invite.status];
-        const word = searching ? p.relationship : look?.word ?? (out ? candidate.reasons[0] ?? "Ruled out" : request ? (request.status === "matching" ? "Next in line" : "Not needed") : p.relationship);
-        const short = word.length > 28 ? `${word.slice(0, 27)}…` : word;
-        const quiet = !searching && (out || invite?.status === "covered" || invite?.status === "expired");
-        return (
-          <g key={p.id} ref={(el) => { if (el) nodes.current.set(p.id, el); }} className="person" role="button" tabIndex={0}
-            aria-pressed={focus === p.id} aria-label={`${p.name}, ${p.relationship}: ${word}`}
-            opacity={focus && focus !== p.id ? 0.3 : 1}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onFocus(p.id); } }}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              const at = point(e), b = bodies.current.get(p.id)!;
-              drag.current = { id: p.id, dx: b.x - at.x, dy: b.y - at.y, moved: 0 };
-            }}
-            onPointerMove={(e) => {
-              const d = drag.current;
-              if (!d || d.id !== p.id) return;
-              const at = point(e), b = bodies.current.get(p.id)!;
-              const x = at.x + d.dx, y = at.y + d.dy;
-              d.moved += Math.hypot(x - b.x, y - b.y);
-              b.vx = (x - b.x) * 30; b.vy = (y - b.y) * 30; b.x = x; b.y = y;
-            }}
-            onPointerUp={() => { if (drag.current && drag.current.moved < 8) props.onFocus(p.id); drag.current = null; }}
-            onPointerCancel={() => { drag.current = null; }}>
-            <g className="portrait">
-              <circle className="ring" r="68" fill="none" stroke="#1a1a1a" strokeWidth="4" />
-              <circle r="62" fill={!searching && look && !quiet ? look.colour : "#ffffff"} />
-              <image href={`/avatars/${p.id}.svg`} x="-54" y="-54" width="108" height="108" clipPath="url(#face)" className={quiet ? "faded" : undefined} />
-              {!searching && invite?.status === "accepted" && <g key="yes" className="badge"><circle cx="42" cy="-42" r="21" fill="#146c2e" stroke="#fffbf5" strokeWidth="5" /><path d="M33 -42l6 7 12-14" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></g>}
-            </g>
-            <g className="label" textAnchor="middle" paintOrder="stroke">
-              <text y="92" fontSize="25" fontWeight="800" fill="#1a1a1a" stroke="#fffbf5" strokeWidth="7">{p.name}</text>
-              <text y="115" fontSize="18" fontWeight="600" fill={searching ? "#595959" : look?.colour ?? "#595959"} stroke="#fffbf5" strokeWidth="6">{short}</text>
-            </g>
-          </g>
-        );
-      })}
-
-      <g transform={`translate(${HOME.x} ${HOME.y})`}>
-        <circle r="92" fill="#0b3d91" />
-        <image href="/avatars/gerald.svg" x="-82" y="-82" width="164" height="164" clipPath="url(#elder)" />
-        <rect x="-76" y="66" width="152" height="40" rx="20" fill="#0b3d91" />
-        <text y="93" textAnchor="middle" fontSize="23" fontWeight="800" fill="#fff">{state.elder.name}, {state.elder.age}</text>
-      </g>
-    </svg>
+    <div className="relative h-[calc(100vh-165px)] min-h-[420px] w-full">
+      <canvas ref={canvas} role="img" aria-label="Graph of Gerald's circle. The list beside it gives the same information in words." className="h-full w-full touch-none select-none" />
+      {moved && <button type="button" onClick={() => recentre.current()} className="press absolute top-0 right-0 rounded-full bg-foreground px-4 py-2 text-sm font-bold text-background">Recentre</button>}
+    </div>
   );
 }
