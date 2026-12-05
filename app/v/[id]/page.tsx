@@ -6,6 +6,7 @@ import { useState } from "react";
 import { plainReasons, QUIET_DAYS, wholeDays } from "@/lib/explain";
 import type { HelpRequest, Kind } from "@/lib/types";
 import { BUTTON, CARD, useCircle } from "../useCircle";
+import { Pill, Shell, Welcome } from "../../ui/kit";
 import "../rise.css";
 
 const ASK: Record<Kind, string> = {
@@ -64,26 +65,32 @@ export default function VolunteerPage() {
   const answer = (a: "yes" | "no") => post(`/api/requests/${request!.id}/respond`, { personId: id, answer: a });
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-4 p-5">
-      <header className="flex items-center gap-3">
-        <img src={`/avatars/${me.id}.svg`} alt="" width={48} height={48} className="h-12 w-12 rounded-full" />
-        <p className="font-bold">{me.name}<span className="block text-sm font-normal text-muted">{me.relationship} · demo profile</span></p>
-      </header>
+    <Shell current={`/v/${me.id}`} title="Helper workspace">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 lg:py-6">
+      <Welcome over="Your community, closer" greeting={`Hello, ${me.name}!`} line="A little kindness goes a long way." />
       {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}
       {problem && <p role="alert" className="font-bold text-no">{problem}</p>}
 
       <div aria-live="polite" className="flex flex-col gap-4">
-        {!request && <h1 className="text-3xl font-extrabold tracking-tight">Nothing needed right now</h1>}
+        {!request && <div className={CARD}><h2 className="text-xl font-bold">Nothing needed right now</h2><p className="text-muted">New requests will appear here.</p></div>}
 
         {request && invite?.status === "asked" && (
-          <>
-            <img src="/avatars/gerald.svg" alt="" width={112} height={112} className="mx-auto h-28 w-28 rounded-full" />
-            <h1 className="text-center text-3xl font-extrabold tracking-tight">{offered ? `Fancy popping in on ${elder}?` : `${elder} ${ASK[request.kind]}`}</h1>
-            <p className={`${CARD} text-xl font-bold`}>{words}</p>
-            {notes.length > 0 && <p className="rounded-3xl bg-peach p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
-            {why && <p className={CARD}><span className="block text-sm font-bold text-brand">Why you?</span>{why}</p>}
-            <p className="text-center text-sm text-muted">No rush. It stays pending until you answer or someone else says yes.</p>
-          </>
+          <article className={`${CARD} flex flex-col gap-3`}>
+            <div className="flex items-center gap-3">
+              <img src="/avatars/gerald.svg" alt="" width={56} height={56} className="h-14 w-14 rounded-full" />
+              <p className="flex-1 font-bold">{elder}<span className="block text-sm font-normal text-muted">You are {elder === "Dad" ? "his daughter" : `his ${me.relationship}`}</span></p>
+              <Pill tone="sky">Waiting for a reply</Pill>
+            </div>
+            <h2 className="text-2xl font-bold">{offered ? `Fancy popping in on ${elder}?` : `${elder} ${ASK[request.kind]}`}</h2>
+            <p className="text-lg">{words}</p>
+            {notes.length > 0 && <p className="rounded-2xl bg-peach p-4 whitespace-pre-line">{notes.join("\n\n")}</p>}
+            {why && <p className="rounded-2xl bg-mint p-4 text-deep"><span className="block text-sm font-bold">Why you?</span>{why}</p>}
+            <p className="text-sm text-muted">No rush. It stays pending until you answer or someone else says yes.</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <button type="button" disabled={busy} onClick={() => answer("yes")} className={`${BUTTON} border-brand bg-brand text-white`}>{offered ? "Yes, I'd love to" : "I can help"}</button>
+              <button type="button" disabled={busy} onClick={() => answer("no")} className={`${BUTTON} border-line bg-white`}>{offered ? "Not right now" : "Not this time"}</button>
+            </div>
+          </article>
         )}
 
         {request && offered && invite?.status === "accepted" && request.status === "accepted" && (
@@ -132,17 +139,12 @@ export default function VolunteerPage() {
         </section>
       )}
 
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-3 bg-background py-3">
-        {request && invite?.status === "asked" && (
-          <>
-            <button type="button" disabled={busy} onClick={() => answer("yes")} className={`${BUTTON} min-h-20 border-yes bg-yes text-2xl text-white`}>{offered ? "Yes, I'd love to" : "Yes, I can"}</button>
-            <button type="button" disabled={busy} onClick={() => answer("no")} className={`${BUTTON} border-foreground bg-white`}>{offered ? "Not right now" : "Not today"}</button>
-          </>
-        )}
+      <div className="flex flex-col gap-3">
         {request && invite?.status === "accepted" && request.status === "accepted" && (!offered || request.welcome === "yes") && (
           <button type="button" disabled={busy} onClick={() => post(`/api/requests/${request.id}/complete`, { personId: id })} className={`${BUTTON} min-h-20 border-yes bg-yes text-2xl text-white`}>Mark as done</button>
         )}
       </div>
     </main>
+    </Shell>
   );
 }

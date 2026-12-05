@@ -6,17 +6,18 @@ import { loadProfile, MOCK_PROFILE, saveProfile, type ElderProfile } from "./pro
 import { MOCK_VOLUNTEERS } from "./mockVolunteers";
 import ProfileView from "./ProfileView";
 import { Btn, Card, FOCUS } from "./ui";
+import { Icon, Pill, Shell, Tile, Timeline, Welcome } from "../ui/kit";
 
 type View = "home" | "confirm" | "request" | "outcome" | "profile";
 
 const TILES = [
-  { icon: "🛒", label: "Shopping", text: "Could someone pick up some shopping for me?" },
-  { icon: "🪜", label: "Reach something", text: "Could someone visit and reach something down from a high shelf?" },
-  { icon: "💬", label: "A chat", text: "I'd like a chat, could someone call me?" },
-  { icon: "🛋️", label: "Come and sit with me", text: "Could someone visit and sit with me for a while?" },
-];
+  { icon: "bag", tone: "green", label: "Shopping", line: "Someone picks it up", text: "Could someone pick up some shopping for me?" },
+  { icon: "chat", tone: "peach", label: "A chat", line: "Hear a friendly voice", text: "I'd like a chat, could someone call me?" },
+  { icon: "reach", tone: "lavender", label: "Reach something", line: "From a high shelf", text: "Could someone visit and reach something down from a high shelf?" },
+  { icon: "seat", tone: "sky", label: "Sit with me", line: "Some company at home", text: "Could someone visit and sit with me for a while?" },
+] as const;
 const THANKS = ["Thank you so much!", "Thank you, that really helped.", "Thank you, see you soon."];
-const SIZES = [{ label: "A", px: 22 }, { label: "A+", px: 26 }, { label: "A++", px: 30 }];
+const SIZES = [{ label: "A", px: 18 }, { label: "A+", px: 20 }, { label: "A++", px: 24 }];
 const DAY = 86_400_000;
 
 const STATUS_WORDS: Record<Invite["status"], string> = {
@@ -52,6 +53,7 @@ export default function ElderPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [checkin, setCheckin] = useState<"open" | "good">("open");
+  const [comfort, setComfort] = useState(false);
   const [profile, setProfile] = useState<ElderProfile>(MOCK_PROFILE);
   const [sizeChoice, setSizeChoice] = useState<number | null>(null);
   const [readChoice, setReadChoice] = useState<boolean | null>(null);
@@ -326,9 +328,11 @@ export default function ElderPage() {
     const v = MOCK_VOLUNTEERS[accepter.personId];
     return (
       <Card>
-        <p className="inline-block rounded-lg border-[3px] border-[#24332d] px-2 text-[0.8em] font-bold mb-2">Demo profile</p>
-        <h2 className="text-[1.3em] font-bold">{accepterName}</h2>
-        <p>{v?.relationship ?? person?.relationship ?? ""}</p>
+        <div className="flex items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/avatars/${accepter.personId}.svg`} alt="" width={64} height={64} className="h-16 w-16 rounded-full" />
+          <div><h2 className="text-[1.3em] font-bold">{accepterName}</h2><p className="text-muted">{v?.relationship ?? person?.relationship ?? ""} · demo profile</p></div>
+        </div>
         {v && (
           <dl className="mt-3 flex flex-col gap-2">
             <div><dt className="font-bold">How far away</dt><dd>{v.approxDistance}</dd></div>
@@ -341,7 +345,7 @@ export default function ElderPage() {
                   {v.certificates.map((c) => (
                     <span key={c.name} className="mr-2">
                       {c.name}{" "}
-                      <span className="rounded-lg border-[3px] border-[#24332d] px-2 text-[0.75em] font-bold">self-reported</span>
+                      <span className="rounded-full bg-sky px-2 text-[0.75em] font-bold text-deep">self-reported</span>
                     </span>
                   ))}
                 </dd>
@@ -354,12 +358,12 @@ export default function ElderPage() {
   };
 
   const youAsked = acc.memory && request && !request.reachOut ? (
-    <p className="rounded-xl border-[3px] border-[#24332d] bg-white p-4"><span className="font-bold">You asked:</span> {request.originalText}</p>
+    <p className="rounded-2xl bg-sky p-4 text-deep"><span className="font-bold">You asked:</span> {request.originalText}</p>
   ) : null;
 
   const backBtn = (
     <Btn tall={tall} variant="secondary" onClick={goHome}>
-      <span aria-hidden>🏠</span> Back to start
+      <Icon name="home" /> Back to start
     </Btn>
   );
 
@@ -385,9 +389,9 @@ export default function ElderPage() {
     body = (
       <div className={`flex flex-col ${gap}`}>
         <h1 className="text-[1.8em] font-extrabold">Send this?</h1>
-        <p className="text-[1.4em] font-bold leading-snug rounded-2xl border-[3px] border-[#24332d] bg-white p-5">{text}</p>
-        <Btn tall={tall} disabled={busy} onClick={() => send(text.trim())}><span aria-hidden>✅</span> Yes, send it</Btn>
-        <Btn tall={tall} variant="secondary" onClick={() => setView("home")}><span aria-hidden>✏️</span> No, change it</Btn>
+        <p className="text-[1.4em] font-bold leading-snug rounded-3xl bg-sky p-6 text-deep">{text}</p>
+        <Btn tall={tall} disabled={busy} onClick={() => send(text.trim())}>Yes, send it</Btn>
+        <Btn tall={tall} variant="secondary" onClick={() => setView("home")}>No, change it</Btn>
       </div>
     );
   } else if (view === "outcome") {
@@ -398,10 +402,15 @@ export default function ElderPage() {
       </div>
     );
   } else if (offer && view === "home") {
+    const who = offer.invites.find((i) => i.status === "accepted")!.personId;
     body = (
       <div className={`flex flex-col ${gap}`}>
-        <h1 className="text-[2.2em] font-extrabold leading-tight">{offerLine}</h1>
-        <Btn tall={tall} disabled={busy} onClick={() => answerOffer(offer.id, "yes")}><span aria-hidden>🫖</span> Yes, why not</Btn>
+        <div className="rounded-3xl bg-peach p-6 text-center text-deep">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/avatars/${who}.svg`} alt="" width={96} height={96} className="mx-auto h-24 w-24 rounded-full border-4 border-white" />
+          <h1 className="mt-4 font-display text-[1.9em] leading-tight">{offerLine}</h1>
+        </div>
+        <Btn tall={tall} disabled={busy} onClick={() => answerOffer(offer.id, "yes")}><Icon name="check" /> Yes, why not</Btn>
         <Btn tall={tall} variant="secondary" disabled={busy} onClick={() => answerOffer(offer.id, "no")}>Not today</Btn>
       </div>
     );
@@ -419,7 +428,7 @@ export default function ElderPage() {
     } else if (st === "accepted") {
       body = (
         <div className={`flex flex-col ${gap}`}>
-          <h1 className="text-[2.6em] font-extrabold leading-tight">{headline}</h1>
+          <h1 className="font-display text-[2.2em] leading-tight text-deep">{headline}</h1>
           {youAsked}
           {volunteerCard()}
         </div>
@@ -436,13 +445,13 @@ export default function ElderPage() {
         <div className={`flex flex-col ${gap}`}>
           <h1 className="text-[1.8em] font-extrabold leading-snug">{accepterName} has helped. Would you like to say thank you?</h1>
           {THANKS.map((t) => (
-            <Btn key={t} tall={tall} disabled={thanksBusy} onClick={() => sendThanks(t)}><span aria-hidden>💛</span> {t}</Btn>
+            <Btn key={t} tall={tall} disabled={thanksBusy} onClick={() => sendThanks(t)}>{t}</Btn>
           ))}
           <Card>
             <h2 className="text-[1.3em] font-bold mb-3">Say it yourself</h2>
             {micOk && (
               <Btn tall={tall} variant="secondary" className="mb-3" onClick={() => startMic("thanks")} aria-pressed={listening === "thanks"}>
-                <span aria-hidden>🎤</span> {listening === "thanks" ? "Listening… tap to stop" : "Speak your thanks"}
+                <Icon name="mic" /> {listening === "thanks" ? "Listening… tap to stop" : "Speak your thanks"}
               </Btn>
             )}
             <label className="block">
@@ -452,147 +461,121 @@ export default function ElderPage() {
                 maxLength={200}
                 value={thanksText}
                 onChange={(e) => setThanksText(e.target.value)}
-                className={`w-full rounded-xl border-[3px] border-[#24332d] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`}
+                className={`w-full rounded-2xl border-2 border-[#6f7f77] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`}
               />
             </label>
             <Btn tall={tall} className="mt-3" disabled={!thanksText.trim() || thanksBusy} onClick={() => sendThanks(thanksText)}>
-              <span aria-hidden>📨</span> Send thank you
+              Send thank you
             </Btn>
           </Card>
           {thanksErr && <p className="font-bold">Something went wrong. Please try again.</p>}
         </div>
       );
     } else {
+      const sentAt = request ? new Date(request.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
       body = (
         <div className={`flex flex-col ${gap}`}>
-          <h1 className="text-[1.8em] font-extrabold leading-snug">{askedLine}</h1>
-          {youAsked}
+          <div><h1 className="font-display text-[1.9em] leading-tight text-deep">Asking your circle</h1>{request && <p className="text-muted">“{request.originalText}”</p>}</div>
+          <Timeline steps={[
+            { title: "Sent", line: sentAt, done: !!request },
+            { title: request?.invites.length ? `Asked ${request.invites.length} people` : "Choosing who to ask", line: request?.invites.map((x) => nameOf(x.personId)).join(", ") ?? "", done: !!request?.invites.length },
+            { title: "Waiting for a reply", line: "We'll tell you here", done: false },
+          ]} />
           {request && request.invites.length > 0 && (
             <ul className="flex flex-col gap-2">
-              {request.invites.map((i) => (
-                <li key={i.personId} className="rounded-xl border-[3px] border-[#24332d] bg-white p-4 flex justify-between gap-3">
-                  <span className="font-bold">{nameOf(i.personId)}</span>
-                  <span>{STATUS_WORDS[i.status]}</span>
+              {request.invites.map((x) => (
+                <li key={x.personId} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/avatars/${x.personId}.svg`} alt="" width={44} height={44} className="h-11 w-11 rounded-full" />
+                  <span className="flex-1 font-bold">{nameOf(x.personId)}</span>
+                  <Pill tone={x.status === "asked" || x.status === "expired" ? "sky" : "grey"}>{STATUS_WORDS[x.status]}</Pill>
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-[1.15em]">You don&apos;t need to do anything. I&apos;ll tell you when someone says yes.</p>
+          <p className="text-muted">You don&apos;t need to do anything.</p>
         </div>
       );
     }
   } else {
+    const today = now ? new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "Today";
     body = (
       <div className={`flex flex-col ${gap}`}>
-        {notice && (
-          <p role="alert" className="rounded-2xl border-[3px] border-[#24332d] bg-[#fce8cd] p-4 font-bold">{notice}</p>
-        )}
-        <Card>
-          {checkin === "good" ? (
-            <p className="text-[1.3em] font-bold">Lovely, glad to hear it.</p>
-          ) : (
-            <>
-              <h2 className="text-[1.4em] font-bold mb-4">
-                {quiet ? "It's been a quiet week. Would you like some company?" : "How are you today?"}
-              </h2>
-              <div className="flex flex-col gap-3">
-                <Btn tall={tall} variant="secondary" disabled={busy} onClick={() => answerCheckin("good")}><span aria-hidden>🙂</span> I&apos;m good</Btn>
-                <Btn tall={tall} disabled={busy} onClick={() => answerCheckin("company")}><span aria-hidden>🫖</span> I&apos;d like company</Btn>
+        <Welcome photo over={today} greeting={`Hello, ${profile.name}!`} line="We’re here for you." />
+        {notice && <p role="alert" className="rounded-2xl bg-peach p-4 font-bold text-deep">{notice}</p>}
+
+        <section className="rounded-3xl border border-line bg-[#eef5ef]">
+          <button type="button" aria-expanded={comfort} onClick={() => setComfort(!comfort)} className={`flex w-full items-center gap-4 rounded-3xl p-4 text-left ${FOCUS}`}>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-mint text-deep"><Icon name="sliders" /></span>
+            <span className="flex-1"><span className="block font-bold text-deep">Make Circle comfortable for you</span><span className="block text-[0.8em] text-muted">Text size, reading aloud and your details</span></span>
+            <Icon name="arrow" className={`h-5 w-5 transition-transform ${comfort ? "rotate-90" : ""}`} />
+          </button>
+          {comfort && (
+            <div className="flex flex-col gap-3 px-4 pb-4">
+              <div role="group" aria-label="Text size" className="flex gap-2">
+                {SIZES.map((size, i) => (
+                  <button key={size.label} type="button" aria-pressed={sizeIdx === i} aria-label={`Text size ${size.label}`} onClick={() => setSizeChoice(i)} style={{ minHeight: tall ? 80 : 64 }} className={`flex-1 rounded-2xl border-2 font-bold ${sizeIdx === i ? "border-brand bg-brand text-white" : "border-[#6f7f77] bg-white"} ${FOCUS}`}>{size.label}</button>
+                ))}
               </div>
-            </>
+              {speakOk && <Btn tall={tall} variant="secondary" role="switch" aria-checked={readAloud} onClick={() => setReadChoice(!readAloud)}>Read replies aloud: {readAloud ? "on" : "off"}</Btn>}
+              <Btn tall={tall} variant="secondary" onClick={() => setView("profile")}><Icon name="person" /> My details</Btn>
+              {hints.map((h) => <p key={h} className="text-[0.8em] text-muted">{h}</p>)}
+            </div>
           )}
-        </Card>
+        </section>
 
-        <section aria-labelledby="need">
-          <h2 id="need" className="text-[1.6em] font-extrabold mb-3">What do you need?</h2>
-          <div className={`grid grid-cols-1 sm:grid-cols-2 ${tall ? "gap-5" : "gap-4"}`}>
-            {TILES.map((t) => (
-              <button
-                key={t.label}
-                type="button"
-                disabled={busy}
-                onClick={() => send(t.text)}
-                style={{ minHeight: tall ? 120 : 96 }}
-                className={`rounded-2xl border-[3px] border-[#24332d] bg-white p-4 flex flex-col items-center justify-center gap-2 font-bold text-[1.1em] text-center disabled:opacity-60 ${FOCUS}`}
-              >
-                <span aria-hidden className="text-[2em]">{t.icon}</span>
-                {t.label}
-              </button>
-            ))}
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className={`flex flex-col ${gap}`}>
+            <section aria-labelledby="need">
+              <h2 id="need" className="mb-3 text-[1.3em] font-bold">How can we help today?</h2>
+              <div className={`grid grid-cols-1 sm:grid-cols-2 ${tall ? "gap-4" : "gap-3"}`}>
+                {TILES.map((t) => <Tile key={t.label} tone={t.tone} icon={t.icon} title={t.label} line={t.line} disabled={busy} onClick={() => send(t.text)} />)}
+              </div>
+            </section>
+            <Card>
+              <section aria-labelledby="own" className="flex flex-col gap-4">
+                <h2 id="own" className="text-[1.15em] font-bold">Or tell us in your own words</h2>
+                {micOk ? (
+                  <Btn tall={tall} variant="secondary" onClick={() => startMic("ask")} aria-pressed={listening === "ask"}><Icon name="mic" /> {listening === "ask" ? "Listening… tap to stop" : "Tap and speak"}</Btn>
+                ) : (
+                  <p>Typing works too. Just write what you need below.</p>
+                )}
+                {micNote && <p className="font-bold">{micNote}</p>}
+                <label className="block">
+                  <span className="sr-only">What do you need?</span>
+                  <textarea ref={areaRef} rows={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="I’m out of milk" className={`w-full rounded-2xl border-2 border-[#6f7f77] bg-white p-4 ${FOCUS}`} />
+                </label>
+                <Btn tall={tall} disabled={!text.trim()} onClick={() => setView("confirm")}>Next <Icon name="arrow" /></Btn>
+              </section>
+            </Card>
           </div>
-        </section>
-
-        <section aria-labelledby="own" className={`flex flex-col ${tall ? "gap-5" : "gap-4"}`}>
-          <h2 id="own" className="text-[1.6em] font-extrabold">Or tell me in your own words</h2>
-          {micOk ? (
-            <Btn tall={tall} variant="secondary" onClick={() => startMic("ask")} aria-pressed={listening === "ask"}>
-              <span aria-hidden className="text-[1.5em]">🎤</span> {listening === "ask" ? "Listening… tap to stop" : "Tap and speak"}
-            </Btn>
-          ) : (
-            <p>Typing works too. Just write what you need below.</p>
-          )}
-          {micNote && <p className="font-bold">{micNote}</p>}
-          <label className="block">
-            <span className="sr-only">What do you need?</span>
-            <textarea
-              ref={areaRef}
-              rows={4}
-              maxLength={500}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className={`w-full rounded-xl border-[3px] border-[#24332d] bg-white p-4 text-[1.1em] text-[#24332d] ${FOCUS}`}
-            />
-          </label>
-          <Btn tall={tall} disabled={!text.trim()} onClick={() => setView("confirm")}><span aria-hidden>➡️</span> Next</Btn>
-        </section>
+          <section className="rounded-3xl border border-line bg-[#eef5ef] p-5">
+            <p className="flex items-center gap-2 text-[0.75em] font-bold text-brand"><Icon name="heart" className="h-4 w-4" />Daily check-in</p>
+            {checkin === "good" ? (
+              <p className="mt-2 text-[1.15em] font-bold">Lovely, glad to hear it.</p>
+            ) : (
+              <>
+                <h2 className="mt-2 mb-3 text-[1.1em] font-bold">{quiet ? "It’s been a quiet week. Would you like some company?" : "How are you today?"}</h2>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" disabled={busy} onClick={() => answerCheckin("good")} className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-mint p-2 text-center text-[0.8em] font-bold text-deep active:scale-[0.97] ${FOCUS}`}><Icon name="smile" />I’m good</button>
+                  <button type="button" disabled={busy} onClick={() => answerCheckin("company")} className={`flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-peach p-2 text-center text-[0.8em] font-bold text-deep active:scale-[0.97] ${FOCUS}`}><Icon name="chat" />I’d like company</button>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ colorScheme: "light", background: "#FFFDF7", color: "#24332d", fontSize: SIZES[sizeIdx].px }} className="min-h-screen leading-snug">
-      <main className="mx-auto max-w-[640px] px-4 py-6 flex flex-col gap-6">
-        <header className="flex flex-col gap-4">
-          {view === "home" && <p className="text-[2em] font-extrabold" role="heading" aria-level={1}>Hello {profile.name}</p>}
-          <div className="flex flex-wrap gap-3 items-center">
-            <div role="group" aria-label="Text size" className="flex gap-2">
-              {SIZES.map((s, i) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  aria-pressed={sizeIdx === i}
-                  aria-label={`Text size ${s.label}`}
-                  onClick={() => setSizeChoice(i)}
-                  style={{ minHeight: tall ? 80 : 64, minWidth: 64 }}
-                  className={`rounded-xl border-[3px] border-[#24332d] font-bold px-3 ${sizeIdx === i ? "bg-[#24332d] text-white" : "bg-white"} ${FOCUS}`}
-                >
-                  {sizeIdx === i ? "✓ " : ""}{s.label}
-                </button>
-              ))}
-            </div>
-            {speakOk && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={readAloud}
-                onClick={() => setReadChoice(!readAloud)}
-                style={{ minHeight: tall ? 80 : 64 }}
-                className={`rounded-xl border-[3px] border-[#24332d] font-bold px-3 ${readAloud ? "bg-[#24332d] text-white" : "bg-white"} ${FOCUS}`}
-              >
-                <span aria-hidden>🔊</span> Read replies aloud: {readAloud ? "on" : "off"}
-              </button>
-            )}
-          </div>
-          {view === "home" && !offer && (
-            <Btn tall={tall} variant="secondary" onClick={() => setView("profile")}><span aria-hidden>👤</span> My details</Btn>
-          )}
-          {view === "home" && !offer && hints.length > 0 && (
-            <ul className="text-[0.8em] list-disc pl-6">{hints.map((h) => <li key={h}>{h}</li>)}</ul>
-          )}
-        </header>
-        <p className="sr-only" aria-live="polite">{announce}</p>
-        {body}
-      </main>
-    </div>
+    <Shell current="/elder" title="Your care space">
+      <div style={{ fontSize: SIZES[sizeIdx].px }} className="leading-snug">
+        <main className="mx-auto flex max-w-[1080px] flex-col gap-6 px-4 py-5 lg:px-10">
+          <p className="sr-only" aria-live="polite">{announce}</p>
+          <div className={view === "home" && !offer ? "" : "mx-auto w-full max-w-[640px]"}>{body}</div>
+        </main>
+      </div>
+    </Shell>
   );
 }
