@@ -2,10 +2,11 @@
 /* eslint-disable @next/next/no-img-element -- small local illustrations */
 // BACKUP family screen, written while Shelly's version was pending.
 import { useState } from "react";
-import { plainGap, wholeDays } from "@/lib/explain";
+import { plainGap, QUIET_DAYS, wholeDays } from "@/lib/explain";
 import { circleGaps } from "@/lib/match";
 import type { HelpRequest } from "@/lib/types";
 import { BUTTON, CARD, useCircle } from "../v/useCircle";
+import { Icon, Pill, Shell, Welcome } from "../ui/kit";
 
 export default function FamilyPage() {
   const { state, now, offline } = useCircle();
@@ -26,29 +27,35 @@ export default function FamilyPage() {
   const gaps = circleGaps(state.people).map(plainGap);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5">
-      <p className="text-sm font-bold text-muted">Priya · family view · demo</p>
-      <h1 aria-live="polite" className="text-3xl font-extrabold tracking-tight">{latest ? describe(latest) : "No requests from Dad today"}</h1>
+    <Shell current="/family" title="Family view">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4 lg:py-6">
+      <Welcome over="Priya · demo" greeting="Today" line="How Dad is being looked after." />
       {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}
 
+      <h2 className="text-xl font-bold">{latest ? "Latest" : "No requests from Dad today"}</h2>
+      <p aria-live="polite" className="sr-only">{latest ? describe(latest) : ""}</p>
       {[...state.requests].reverse().map((r) => (
-        <article key={r.id} className={CARD}>
-          <p className={`text-sm font-bold ${r.status === "done" || r.status === "accepted" ? "text-yes" : r.status === "unfilled" ? "text-no" : "text-brand"}`}>{describe(r)}</p>
-          <p className="text-lg font-bold">“{r.originalText}”</p>
-          {r.thankYou && <p className="text-muted">Dad said: “{r.thankYou}”</p>}
+        <article key={r.id} className={`${CARD} flex items-start gap-4`}>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky text-deep"><Icon name={r.kind === "call" ? "chat" : r.reachOut ? "heart" : "bag"} /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-bold">{r.reachOut ? "A friendly visit" : `“${r.originalText}”`}</p>
+            <p className="text-muted">{describe(r)}</p>
+            {r.thankYou && <p className="text-muted">Dad said: “{r.thankYou}”</p>}
+          </div>
+          <Pill tone={r.status === "matching" ? "sky" : r.status === "unfilled" ? "peach" : "green"}>{r.status === "matching" ? "Waiting" : r.status === "unfilled" ? "Needs you" : r.status === "done" ? "Done" : "Arranged"}</Pill>
         </article>
       ))}
 
       {gaps.map((gap) => (
-        <section key={gap} className={`${CARD} flex flex-col gap-3`}>
+        <section key={gap} className={`${CARD} flex flex-col gap-3 border-l-8 border-l-no`}>
           <p className="text-lg font-bold text-no">{gap}</p>
-          <button type="button" onClick={() => setInvited(true)} className={`${BUTTON} border-foreground bg-white`}>Invite someone</button>
+          <button type="button" onClick={() => setInvited(true)} className={`${BUTTON} border-line bg-white`}>Invite someone</button>
           {invited && <p role="status" className="text-sm">Inviting is not built in this demo. Nothing was sent.</p>}
         </section>
       ))}
 
       <section className={CARD}>
-        <h2 className="mb-2 text-xl font-extrabold">Last contact</h2>
+        <h2 className="mb-2 text-xl font-bold">Last contact</h2>
         <ul className="flex flex-col gap-2">
           {state.people.filter((p) => p.lastContactAt !== undefined).map((p) => {
             const days = wholeDays([p], now);
@@ -57,11 +64,13 @@ export default function FamilyPage() {
                 <img src={`/avatars/${p.id}.svg`} alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
                 <span className="flex-1 font-bold">{p.name}</span>
                 <span className="text-muted">{days === null ? "no record" : days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`}</span>
+                {days !== null && days >= QUIET_DAYS && <Pill tone="peach">Quiet</Pill>}
               </li>
             );
           })}
         </ul>
       </section>
     </main>
+    </Shell>
   );
 }

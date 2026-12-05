@@ -6,6 +6,7 @@ import { circleGaps } from "@/lib/match";
 import type { State } from "@/lib/types";
 import Circle, { LOOK } from "./Circle";
 import Reasoning from "./Reasoning";
+import { Brand } from "../ui/kit";
 import "./network.css";
 
 function clock(ms: number) {
@@ -86,7 +87,8 @@ export default function NetworkPage() {
   return (
     <main className="net flex min-h-screen flex-col gap-3 px-8 py-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="mr-auto self-center"><Brand /></div>
+        <div className="order-first w-full md:order-none md:w-auto md:flex-1">
           <h1 key={headline} className="rise font-display text-4xl text-deep" aria-live="polite">{headline}</h1>
           <p className="mt-1 text-xl text-muted">{!request ? "Ask once. Someone you trust says yes." : request.reachOut ? "Gerald did not ask. People are invited to offer a visit." : `“${request.originalText}”`}</p>
           {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}

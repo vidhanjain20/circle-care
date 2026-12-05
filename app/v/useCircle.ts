@@ -33,5 +33,5 @@ export function useCircle() {
   return { state, now, offline, refresh };
 }
 
-export const BUTTON = "min-h-16 w-full rounded-2xl border-[3px] px-5 py-3 text-xl font-extrabold transition-transform duration-100 active:scale-[0.97] disabled:opacity-60 focus-visible:outline-[6px] focus-visible:outline-offset-2 focus-visible:outline-brand";
-export const CARD = "rounded-3xl bg-white p-5 shadow-[0_8px_24px_#0000000f]";
+export const BUTTON = "min-h-14 w-full rounded-2xl border-2 px-5 py-3 text-lg font-bold transition-transform duration-100 active:scale-[0.97] disabled:opacity-60 focus-visible:outline-[6px] focus-visible:outline-offset-2 focus-visible:outline-brand";
+export const CARD = "rounded-3xl border border-line bg-white p-5 shadow-[0_6px_20px_#1843330a]";

@@ -2,7 +2,7 @@
 import { ACCESS_OPTIONS, type ElderProfile, type GenderPref } from "./profile";
 import { Btn, Card, FOCUS } from "./ui";
 
-const field = `w-full rounded-xl border-[3px] border-[#24332d] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`;
+const field = `w-full rounded-xl border-2 border-[#6f7f77] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`;
 
 export function helperPreview(p: ElderProfile): string[] {
   const lines: string[] = [];
@@ -63,7 +63,7 @@ export default function ProfileView({
         <p className="mb-3">Optional. Saved on this device only. Helpers cannot see it yet.</p>
         <div className="flex flex-col gap-5">
           {profile.conditions.map((c, i) => (
-            <div key={i} className="flex flex-col gap-3 border-t-[3px] border-[#24332d] pt-4">
+            <div key={i} className="flex flex-col gap-3 border-t border-line pt-4">
               <label className="block">
                 <span className="font-bold">Condition</span>
                 <input
@@ -86,12 +86,12 @@ export default function ProfileView({
                 />
               </label>
               <Btn tall={tall} variant="secondary" onClick={() => set({ conditions: profile.conditions.filter((_, j) => j !== i) })}>
-                <span aria-hidden>🗑️</span> Remove this one
+                Remove this one
               </Btn>
             </div>
           ))}
           <Btn tall={tall} variant="secondary" onClick={() => set({ conditions: [...profile.conditions, { condition: "", whatToExpect: "" }] })}>
-            <span aria-hidden>➕</span> Add a condition
+            Add a condition
           </Btn>
         </div>
       </Card>
