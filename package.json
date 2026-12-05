@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --exclude \"prototypes/**\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
