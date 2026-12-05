@@ -95,4 +95,4 @@ Veer and Mo pair on the older person's experience.
 
 ## Safety
 
-Circle is about wellbeing, not diagnosis. Text suggesting an emergency shows **"Call 999"** and skips matching; this is a keyword rule that will not catch everything. Skills and checks are fictional demo data. Real vetting is not built.
+Circle is about wellbeing, not diagnosis. Skills and checks are fictional demo data. Real vetting is not built.
