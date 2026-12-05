@@ -20,19 +20,18 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## Status after the 13:30 merge
+## Status on `veer/backup-screens` (14:15)
+
+Backups for pieces that had not been pushed. **Owners: replace them with your own work whenever it is ready.**
 
 | Piece | State | Owner |
 |---|---|---|
-| Scaffold, API, daily limit, 60 s widening | Done | Teammate 5 |
-| Request parsing, helper messages, health notes | Done, tested | Veer |
-| `/elder` screen and voice | Built; microphone and speech not yet tested on the demo laptop | Mo |
-| `lib/cascade.ts` | **Starter**: runs, needs tests | Maron |
-| `lib/match.ts`, `lib/checkin.ts` | **Stub**: placeholder answers | Maron |
-| `/network` judge screen: animated search, portraits, help clock | Built on `veer/network-effect`, not yet on main ([mock-ups](docs/mockups/index.html)) | Veer |
-| `/v/[id]`, `/family` | **Empty pages** on main | Shelly |
-
-Until Maron's rules land, everyone available is "eligible" with score 0, so Priya is asked about milk. The demo does not work as scripted until this is replaced.
+| API, request parsing, helper messages, health notes | Done, tested | Teammate 5, Veer |
+| `/elder` and voice | Built; microphone and speech untested | Mo |
+| `lib/match.ts`, `lib/checkin.ts` and tests | **Backup** following PRD section 4 | Maron |
+| `/v/[id]`, `/family` | **Backup** screens | Shelly |
+| `/network` | Built | Veer |
+| Phones and tunnel | Not tested | Team |
 
 ## Who is doing what
 

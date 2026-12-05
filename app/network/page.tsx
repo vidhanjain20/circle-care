@@ -123,7 +123,7 @@ export default function NetworkPage() {
                         <span>{name(c.personId)}</span>
                         <span className="text-sm" style={{ color: invite ? LOOK[invite.status].colour : "#595959" }}>{invite ? LOOK[invite.status].word : c.eligible ? (request.status === "matching" ? "Next in line" : "Not needed") : ""}</span>
                       </span>
-                      {person && <span className="block text-sm">{person.relationship} · {person.km} km</span>}
+                      {person && !c.eligible && <span className="block text-sm">{person.relationship} · {person.km} km</span>}
                       <span className="block text-sm text-muted">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</span>
                     </span>
                   </button>
