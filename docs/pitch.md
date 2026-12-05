@@ -19,7 +19,7 @@
 | 1:30 | "Circle also notices quiet. Sam hasn't checked on Gerald for six days. And it shows the family the gap: only two people can visit Gerald today." |
 | 1:45 | "Later, and only if Gerald opts in, sensing could help. Not built, not today. Ask once. Someone you trust says yes." |
 
-## What you can say right now (checked 14:05)
+## Fallback lines (real matching, `/v` and `/family` are now merged)
 
 Use this version for any piece that is not merged by the 15:00 freeze.
 
@@ -29,7 +29,7 @@ Use this version for any piece that is not merged by the 15:00 freeze.
 | Volunteer screen (`/v`) | The judge says "yes" aloud; a teammate runs `node scripts/answer.mjs nikki yes`. Say: "My teammate is answering for Nikki." Never imply the judge's phone did it. |
 | Family screen, circle gaps, quiet prompt | Stop after the thank-you or the chat request, then go to the closing line. |
 
-About the search animation: it replays who was considered. The decision is already made, so do not call it live matching or AI searching. Portraits are illustrations of fictional people.
+About the web on `/network`: it is a replay of how fixed rules chose who to ask, shown after the decision is made. Say "watch how Circle worked it out", never "the AI is searching". It takes about ten seconds; press Esc to skip. Gerald's photo is a generated picture of a fictional person.
 
 ## Why it matters
 

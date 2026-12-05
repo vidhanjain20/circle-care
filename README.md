@@ -20,19 +20,23 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## Status on `veer/backup-screens` (14:25)
+## Status on `main` (14:45)
 
-Backups for pieces that had not been pushed. **Owners: replace them with your own work whenever it is ready.**
+Everything pushed so far is merged. **`/v` and `/family` are backup screens: owners, replace them with your own work whenever it is ready.**
 
 | Piece | State | Owner |
 |---|---|---|
 | API, request parsing, helper messages, health notes | Done, tested | Teammate 5, Veer |
-| `/elder` and voice | Built; microphone and speech untested | Mo |
+| `/elder` and voice | Built; recoloured to Shirley's palette, no behaviour change; microphone and speech untested | Mo |
 | Matching, cascade, check-ins | Maron's work, tested. Screens put its reasons into plain words (`lib/explain.ts`) | Maron |
 | `lib/recommendations/` (V2) | Separate prototype with tests. **Not connected to the app** | Maron |
 | `/v/[id]`, `/family` | **Backup** screens | Shelly |
-| `/network` | Built | Veer |
+| `/network` | Web that opens in trust layers, replays the working-out and pinpoints who is asked | Veer |
+| Look and feel | Shirley's colours, fonts and photo, applied across the app | Shirley |
+| `prototypes/carecircle/` | Shirley's full UI prototype, runs on its own (see its README) | Shirley |
 | Phones and tunnel | Not tested | Team |
+
+**To test:** `npm install && npm run build && npm start`, open http://localhost:3000, put `/network` on the big screen, ask from `/elder`, answer on `/v/nikki` and `/v/sam`. Reset with `curl -X POST http://localhost:3000/api/reset`.
 
 ## Who is doing what
 
@@ -99,7 +103,7 @@ Veer checks the parsing against Mo's screen.
 
 Circle is about wellbeing, not diagnosis. Skills and checks are fictional demo data. Real vetting is not built.
 
-## UI prototype: CareCircle (for review)
+## UI prototype: CareCircle (for comparison)
 
 `prototypes/carecircle/` holds Shirley's UI design as a standalone Vite and Express app with its own tests, so the team can compare styles. It is **not connected** to the main app. Needs Node 24.
 
@@ -112,4 +116,4 @@ npm run build && npm start
 
 Design notes: [design system](prototypes/carecircle/docs/DESIGN_SYSTEM.md) · [accessibility](prototypes/carecircle/docs/ACCESSIBILITY.md) · [joining it to the main app](prototypes/carecircle/docs/ADAPTIVE_ACCESSIBILITY.md#team-repository-reference)
 
-To settle before any merge: its emergency "999" wording (the team removed the 999 rule from Circle), the product name (CareCircle or Circle), and which style the main screens adopt.
+Do not demo it without settling: its emergency "999" wording (the team removed the 999 rule from Circle), the product name (CareCircle or Circle), and which style the main screens adopt.

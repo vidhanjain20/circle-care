@@ -1,20 +1,33 @@
 @import "tailwindcss";
+@source not "../prototypes";
 
-/* One light theme for every screen. All text colours pass AA contrast on the cream background. */
+/* Shirley's CareCircle design system, applied to every Circle screen.
+   Warm cream canvas, community green for actions, pastel cards, a legible typeface. */
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "DM Serif Display"; src: url("/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
 :root {
   color-scheme: light;
-  --background: #fffbf5;
-  --foreground: #1a1a1a;
+  --background: #fffdf7;
+  --foreground: #24332d;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-brand: #0b3d91;
-  --color-yes: #146c2e;
-  --color-no: #9a4a00;
-  --color-muted: #595959;
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand: #28634e;
+  --color-deep: #184333;
+  --color-yes: #1d6b45;
+  --color-no: #8a4b00;
+  --color-muted: #55615b;
+  --color-mint: #ddefe3;
+  --color-peach: #fce8cd;
+  --color-sky: #dfebfa;
+  --color-lavender: #eae2f7;
+  --color-danger: #a52b32;
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
 }
 
 body {

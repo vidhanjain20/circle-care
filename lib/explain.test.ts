@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plainGap, plainReasons, wholeDays } from "./explain";
+import { plainGap, plainReasons, scoreParts, wholeDays } from "./explain";
 import { circleGaps, rank } from "./match";
 import { seedState } from "./seed";
 import type { Kind } from "./types";
@@ -39,5 +39,15 @@ describe("quiet circle wording", () => {
   });
   it("matches the wording in the demo script", () => {
     expect(circleGaps(people()).map(plainGap)).toEqual(["Only 2 people can visit Gerald today. Invite one more."]);
+  });
+});
+
+describe("score parts", () => {
+  it("adds up to the real score for everyone eligible", () => {
+    for (const kind of ["errand", "call", "visit"] as const)
+      for (const c of rank(people(), kind, NOW).filter((x) => x.eligible)) {
+        const sum = scoreParts(c, people().find((p) => p.id === c.personId)!, kind).reduce((n, p) => n + p.value, 0);
+        expect(sum).toBeCloseTo(c.score, 0);
+      }
   });
 });

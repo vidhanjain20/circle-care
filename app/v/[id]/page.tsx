@@ -74,7 +74,7 @@ export default function VolunteerPage() {
             <img src="/avatars/gerald.svg" alt="" width={112} height={112} className="mx-auto h-28 w-28 rounded-full" />
             <h1 className="text-center text-3xl font-extrabold tracking-tight">{elder} {ASK[request.kind]}</h1>
             <p className={`${CARD} text-xl font-bold`}>{words}</p>
-            {notes.length > 0 && <p className="rounded-3xl bg-[#fff3c4] p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
+            {notes.length > 0 && <p className="rounded-3xl bg-peach p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
             {why && <p className={CARD}><span className="block text-sm font-bold text-brand">Why you?</span>{why}</p>}
           </>
         )}
@@ -87,7 +87,7 @@ export default function VolunteerPage() {
               <p className="text-sm">from ask to yes · demo measurement</p>
             </div>
             <p className={`${CARD} text-lg font-bold`}>{words}</p>
-            {notes.length > 0 && <p className="rounded-3xl bg-[#fff3c4] p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
+            {notes.length > 0 && <p className="rounded-3xl bg-peach p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
             {request.kind !== "call" && <p className={CARD}><span className="block text-sm font-bold text-yes">Only you were sent this</span>{address || "Address not available on this device."}</p>}
           </>
         )}

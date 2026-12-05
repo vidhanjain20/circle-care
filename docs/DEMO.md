@@ -25,8 +25,8 @@ Proposed roles (confirm with the team):
 
 | Time | Action | Judge sees | Shows |
 |---|---|---|---|
-| 0:00 | Opening line; hand the judge Phone 1 | A calm, empty circle around Gerald | Problem |
-| 0:15 | Gerald **says** "I'm out of milk", confirms "Send this?" | Help clock starts. Priya ruled out (too far). Nikki, Sam, Lee asked (dashed) | Voice, glass-box matching |
+| 0:00 | Opening line; hand the judge Phone 1 | Gerald's circle in three layers of trust, gently pulsing | Problem |
+| 0:15 | Gerald **says** "I'm out of milk", confirms "Send this?" | Help clock starts. The web replays the working-out: Priya ruled out (too far), then Nikki, Sam, Lee pinpointed and asked. **Wait about 10 s** before anyone answers | Voice, glass-box matching |
 | 0:35 | Sam taps decline. Judge taps accept | Sam's line orange, Nikki's solid green, clock freezes, Lee "Covered" | The judge is Nikki |
 | 0:50 | Wait for the voice | Gerald's screen **says** "Nikki is coming" | Usability |
 | 1:00 | Judge taps done. Gerald says thank you | Thank-you appears on the judge's phone | Emotional finish |

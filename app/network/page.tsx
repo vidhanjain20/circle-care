@@ -5,6 +5,7 @@ import { plainGap, plainReasons } from "@/lib/explain";
 import { circleGaps } from "@/lib/match";
 import type { State } from "@/lib/types";
 import Circle, { LOOK } from "./Circle";
+import Reasoning from "./Reasoning";
 import "./network.css";
 
 function clock(ms: number) {
@@ -49,6 +50,7 @@ function useLiveState() {
 export default function NetworkPage() {
   const { state, now, offline, opened } = useLiveState();
   const [searched, setSearched] = useState<string | null>(null);
+  const [replay, setReplay] = useState<{ id: string; run: number; on: boolean }>({ id: "", run: 0, on: false });
   const [picked, setPicked] = useState<{ id: string; requestId: string } | null>(null);
   if (!state) return <main className="net min-h-screen p-8 text-2xl font-bold">{offline ? "Cannot reach the server." : "Loading the circle…"}</main>;
 
@@ -57,18 +59,20 @@ export default function NetworkPage() {
   const requestId = request?.id ?? "";
   const focus = picked?.requestId === requestId ? picked.id : null;
   const toggleFocus = (id: string) => setPicked(focus === id ? null : { id, requestId });
-  // A new request plays the search once. Any answer ends it at once, and reduced motion skips it.
-  const searching = !!request && request.status === "matching" && request.id !== opened && request.id !== searched
+  // A new request plays the working-out once. Any answer ends it at once; reduced motion skips it.
+  const first = !!request && request.status === "matching" && request.id !== opened && request.id !== searched
     && request.invites.every((i) => i.status === "asked")
     && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finishSearch = () => setSearched(requestId);
+  const searching = !!request && (first || (replay.on && replay.id === requestId));
+  const finishSearch = () => { setSearched(requestId); setReplay((r) => ({ ...r, on: false })); };
+  const playAgain = () => setReplay((r) => ({ id: requestId, run: r.run + 1, on: true }));
   const options = request?.candidates.filter((c) => c.eligible) ?? [];
   const ruledOut = request?.candidates.filter((c) => !c.eligible) ?? [];
   const name = (id: string) => state.people.find((p) => p.id === id)?.name ?? id;
   const yes = request?.invites.find((i) => i.status === "accepted");
   const elapsed = request ? (request.acceptedAt ?? now) - request.createdAt : 0;
   const headline = !request ? `${state.elder.name}'s circle is ready`
-    : searching ? "Searching Gerald’s circle…"
+    : searching ? "Working out who to ask…"
     : request.status === "matching" ? "Asking the right people…"
     : request.status === "unfilled" ? "Nobody yet: alert the family"
     : request.status === "done" ? "Done ✓"
@@ -79,7 +83,7 @@ export default function NetworkPage() {
     <main className="net flex min-h-screen flex-col gap-3 px-8 py-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 key={headline} className="rise text-4xl font-extrabold tracking-tight" aria-live="polite">{headline}</h1>
+          <h1 key={headline} className="rise font-display text-4xl text-deep" aria-live="polite">{headline}</h1>
           <p className="mt-1 text-xl text-muted">{request ? `“${request.originalText}”` : "Ask once. Someone you trust says yes."}</p>
           {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}
         </div>
@@ -91,7 +95,7 @@ export default function NetworkPage() {
 
       <div className="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_390px]">
         <div className="relative flex flex-col">
-          <Circle state={state} request={request} searching={searching} focus={focus} onFocus={toggleFocus} onSearchDone={finishSearch} />
+          <Circle state={state} request={request} searching={searching} run={replay.run} focus={focus} onFocus={toggleFocus} onSearchDone={finishSearch} />
           {searching ? (
             <button type="button" onClick={finishSearch} className="press absolute right-0 bottom-0 rounded-full bg-foreground px-5 py-2 text-sm font-bold text-background">Skip (Esc)</button>
           ) : request && (
@@ -107,7 +111,8 @@ export default function NetworkPage() {
         </div>
         <aside className="flex flex-col gap-3 overflow-y-auto lg:max-h-[calc(100vh-150px)]">
           {!request && <p className="text-lg text-muted">When Gerald asks, you will see who can help and why.</p>}
-          {searching && <p className="text-2xl font-extrabold tracking-tight">Looking across {state.people.length} people he knows</p>}
+          {searching && request && <Reasoning key={`${requestId}:${replay.run}`} state={state} request={request} />}
+          {request && !searching && <button type="button" onClick={playAgain} className="press self-start rounded-full bg-brand px-5 py-2 font-bold text-white">▶ Show the working-out</button>}
           {request && !searching && (
             [["Who can help", options], ["Not this time", ruledOut]] as const
           ).map(([title, list]) => list.length > 0 && (

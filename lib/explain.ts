@@ -30,6 +30,27 @@ export function plainReasons(candidate: Candidate, person: Person, kind: Kind): 
   ];
 }
 
+/** The real parts of a score, from the matching result and the PRD rules. */
+export function scoreParts(candidate: Candidate, person: Person, kind: Kind): { label: string; value: number }[] {
+  if (!candidate.eligible) return [];
+  const trust = { 1: 40, 2: 30, 3: 15 }[person.tier];
+  const near = candidate.reasons.map((r) => /: ([\d.]+) proximity/.exec(r)?.[1]).find(Boolean);
+  const proximity = kind === "call" ? 25 : Number(near ?? 0);
+  return [
+    { label: "Trust", value: trust },
+    { label: kind === "call" ? "Phone, any distance" : "Nearness", value: proximity },
+    { label: "Free now", value: 20 },
+    { label: "Fair turn", value: Math.max(0, Math.round((candidate.score - trust - proximity - 20) * 10) / 10) },
+  ];
+}
+
+export function ruleFor(kind: Kind): string {
+  return kind === "call" ? "A call: anyone free can help, at any distance"
+    : kind === "visit" ? "A visit: family 25 km, friends 5 km, checked volunteers 2 km"
+    : kind === "health_support" ? "Help with a device: family within 25 km, or a professional within 5 km"
+    : "An errand: family 25 km, friends 5 km, community 2 km";
+}
+
 export function plainGap(gap: string): string {
   return gap.replace("Invite 1 more.", "Invite one more.");
 }
