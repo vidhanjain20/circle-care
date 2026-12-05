@@ -80,6 +80,7 @@ Veer and Mo pair on the older person's experience.
 |---|---|
 | [PRD.md](PRD.md) | What we are building, the rules and the contract |
 | [docs/TEAM.md](docs/TEAM.md) | Each person's tasks, in time order |
+| [docs/MATCHING.md](docs/MATCHING.md) | Matching engine brief and how it differs from the PRD |
 | [docs/TECH.md](docs/TECH.md) | How it fits together, API, technical traps, tunnel |
 | [docs/DEMO.md](docs/DEMO.md) | The ideal live demo, setup and fallbacks |
 | [docs/pitch.md](docs/pitch.md) | Script, lines and judge questions |

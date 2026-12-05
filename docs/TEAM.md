@@ -32,7 +32,7 @@ Read [PRD.md](../PRD.md) first. Paste your prompt into Claude Code from the repo
 
 > Read PRD.md and docs/TEAM.md. I am Maron and own Matching. Plan, then build only my files: the rules and scoring in section 4, the cascade, circleGaps and daysSinceContact. lib/cascade.ts already has a starter. Write the required tests first and show me them passing.
 
-Use relative imports in `lib/` and tests.
+Use relative imports in `lib/` and tests. Background: [MATCHING.md](MATCHING.md); PRD section 4 is what to build.
 
 | By | Task |
 |---|---|
