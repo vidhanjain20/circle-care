@@ -6,7 +6,7 @@ Encode Club hackathon · Care track · 5 December 2026 · **Submit by 16:10** (h
 
 Circle is a trusted network around one older person. A request ("I'm out of milk", "I'd like a chat") goes to the few people who are suited, nearby and free. One accepts, and the family can see it got done.
 
-## Start here (by 12:35)
+## Start here
 
 1. **Clone and run** (below).
 2. **Find your section in [docs/TEAM.md](docs/TEAM.md)** and paste your prompt into Claude Code.
@@ -20,17 +20,18 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## What already works
+## Status at 13:30
 
-| Piece | State | Owner now |
+| Piece | State | Owner |
 |---|---|---|
-| App scaffold, types, seed data, store | Done | Teammate 5 |
-| All API routes, daily limit, 60 s widening | Done | Teammate 5 |
+| Scaffold, API, daily limit, 60 s widening | Done, on `main` | Teammate 5 |
+| Request parsing, helper messages, health notes | Done, on `veer/request-brain` until merged | Veer |
+| `/elder` screen and voice | Built, on `mo/elder-request-screen` until merged | Mo |
 | `lib/cascade.ts` | **Starter**: runs, needs tests | Maron |
-| `lib/match.ts`, `lib/checkin.ts`, `lib/parse.ts` | **Stub**: placeholder answers | Maron, Veer |
-| `/elder`, `/v/[id]`, `/family`, `/network` | **Empty pages** | Mo, Shelly, Teammate 5 |
+| `lib/match.ts`, `lib/checkin.ts` | **Stub**: placeholder answers | Maron |
+| `/v/[id]`, `/family`, `/network` | **Empty pages** on `main` | Shelly, Teammate 5 |
 
-Until Maron's rules land, everyone available is "eligible" with score 0, so Priya is asked about milk. That is expected.
+Until Maron's rules land, everyone available is "eligible" with score 0, so Priya is asked about milk. The demo does not work as scripted until this is replaced.
 
 ## Who is doing what
 
@@ -42,7 +43,7 @@ Until Maron's rules land, everyone available is "eligible" with score 0, so Priy
 | **Mo** | Older person's screen, voice, check-in, thank-you | `app/elder/**`, `lib/voice.ts` | Gerald can ask, confirm, hear the answer and say thanks |
 | **Shelly** | Volunteer and family screens, "say hello", signup if time | `app/v/**`, `app/family/**` | Accept, decline, done work on a phone |
 
-Veer and Mo pair on the older person's experience.
+Veer checks the parsing against Mo's screen.
 
 ## Timeline
 

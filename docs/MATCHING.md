@@ -10,6 +10,8 @@ Manual request or consented check-in → AI interprets need → mandatory eligib
 
 ## Already covered
 
+In the design. For what is actually built, see the status table in [README.md](../README.md).
+
 | Brief | In Circle |
 |---|---|
 | Manual and automated requests share one contract | `/elder` requests; "I'd like company" check-in creates a request |
