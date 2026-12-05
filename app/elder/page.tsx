@@ -20,11 +20,11 @@ const SIZES = [{ label: "A", px: 22 }, { label: "A+", px: 26 }, { label: "A++", 
 const DAY = 86_400_000;
 
 const STATUS_WORDS: Record<Invite["status"], string> = {
-  asked: "asked",
+  asked: "pending",
   declined: "can't today",
-  expired: "no answer yet",
+  expired: "pending",
   covered: "someone else is helping",
-  accepted: "said yes",
+  accepted: "would love to",
 };
 
 type Outcome = { msg: string };
@@ -133,8 +133,20 @@ export default function ElderPage() {
 
   const accepter = request?.invites.find((i) => i.status === "accepted");
   const accepterName = accepter ? nameOf(accepter.personId) : "Someone";
-  const headline = request?.kind === "call" ? `${accepterName} will call you` : `${accepterName} is coming`;
-  const doneLine = `${accepterName} has helped. Would you like to say thank you?`;
+  const headline = request?.reachOut ? `${accepterName} is coming over`
+    : request?.kind === "call" ? `${accepterName} would love to talk to you`
+    : `${accepterName} would love to help, and is coming`;
+  const doneLine = `${accepterName} ${request?.reachOut ? "has visited" : "has helped"}. Would you like to say thank you?`;
+
+  // Someone offering a visit. It only reaches Gerald once a real person has offered.
+  const offer = state?.requests.find((r) => r.reachOut && r.status === "accepted" && !r.welcome);
+  const offerer = offer ? nameOf(offer.invites.find((i) => i.status === "accepted")!.personId) : "";
+  const offerLine = offer ? `${offerer} would like to pay you a visit` : "";
+  useEffect(() => {
+    if (!offer?.id || spoken.current.has(`${offer.id}:offer`)) return;
+    spoken.current.add(`${offer.id}:offer`);
+    if (readAloud) speak(offerLine);
+  }, [offer?.id, offerLine, readAloud]);
 
   // Speak each (request, status) line once only.
   const status = request?.status;
@@ -226,6 +238,21 @@ export default function ElderPage() {
         if (res.ok) setCheckin("good");
         else handle({ kind: "outcome", msg: "Something went wrong. Please try again." });
       } else handle(await parseResp(res));
+    } catch {
+      handle({ kind: "outcome", msg: "Something went wrong. Please try again." });
+    }
+    setBusy(false);
+  };
+
+  const answerOffer = async (id: string, answer: "yes" | "no") => {
+    if (busy) return;
+    cancelMic();
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/requests/${id}/welcome`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answer }) });
+      if (!res.ok) handle({ kind: "outcome", msg: "Something went wrong. Please try again." });
+      else if (answer === "yes") handle({ kind: "request", id });
+      else handle({ kind: "outcome", msg: "That's fine. Maybe another day." });
     } catch {
       handle({ kind: "outcome", msg: "Something went wrong. Please try again." });
     }
@@ -326,7 +353,7 @@ export default function ElderPage() {
     );
   };
 
-  const youAsked = acc.memory && request ? (
+  const youAsked = acc.memory && request && !request.reachOut ? (
     <p className="rounded-xl border-[3px] border-[#24332d] bg-white p-4"><span className="font-bold">You asked:</span> {request.originalText}</p>
   ) : null;
 
@@ -344,6 +371,7 @@ export default function ElderPage() {
   // Short status line for screen readers (not the whole screen, which would re-read as Gerald types).
   const announce =
     view === "outcome" ? outcome?.msg ?? ""
+    : offer && view === "home" ? offerLine
     : view !== "request" || !request ? ""
     : request.status === "accepted" ? headline
     : request.status === "done" ? (request && thanksSent[request.id] ? `Thank you sent to ${thanksSent[request.id]}` : doneLine)
@@ -367,6 +395,14 @@ export default function ElderPage() {
       <div className={`flex flex-col ${gap}`}>
         <h1 className="text-[1.6em] font-extrabold leading-snug">{outcome?.msg}</h1>
         {backBtn}
+      </div>
+    );
+  } else if (offer && view === "home") {
+    body = (
+      <div className={`flex flex-col ${gap}`}>
+        <h1 className="text-[2.2em] font-extrabold leading-tight">{offerLine}</h1>
+        <Btn tall={tall} disabled={busy} onClick={() => answerOffer(offer.id, "yes")}><span aria-hidden>🫖</span> Yes, why not</Btn>
+        <Btn tall={tall} variant="secondary" disabled={busy} onClick={() => answerOffer(offer.id, "no")}>Not today</Btn>
       </div>
     );
   } else if (view === "request") {
@@ -547,10 +583,10 @@ export default function ElderPage() {
               </button>
             )}
           </div>
-          {view === "home" && (
+          {view === "home" && !offer && (
             <Btn tall={tall} variant="secondary" onClick={() => setView("profile")}><span aria-hidden>👤</span> My details</Btn>
           )}
-          {view === "home" && hints.length > 0 && (
+          {view === "home" && !offer && hints.length > 0 && (
             <ul className="text-[0.8em] list-disc pl-6">{hints.map((h) => <li key={h}>{h}</li>)}</ul>
           )}
         </header>

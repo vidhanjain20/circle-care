@@ -23,9 +23,9 @@ export default function Reasoning({ state, request }: { state: State; request: H
   return (
     <section className="flex flex-col gap-3" aria-label="How Circle is working this out">
       <div className="rise rounded-2xl bg-mint p-3">
-        {head("1 · Understanding the words")}
-        <p className="text-lg font-bold">“{request.originalText}”</p>
-        {t > 0.7 && <p className="rise">This is <b>{KIND[request.kind]}</b>.</p>}
+        {head(request.reachOut ? "1 · A quiet week (simulated)" : "1 · Understanding the words")}
+        <p className="text-lg font-bold">{request.reachOut ? "Gerald has not asked for anything." : `“${request.originalText}”`}</p>
+        {t > 0.7 && <p className="rise">{request.reachOut ? <>Circle looks for someone to offer <b>a visit</b>.</> : <>This is <b>{KIND[request.kind]}</b>.</>}</p>}
       </div>
       {t > STEPS.open && <div className="rise rounded-2xl bg-sky p-3">{head("2 · Choosing the rule")}<p>{ruleFor(request.kind)}</p></div>}
       {t > STEPS.check && t < STEPS.score && (
@@ -68,7 +68,7 @@ export default function Reasoning({ state, request }: { state: State; request: H
       )}
       {t > STEPS.ask && request.invites.length > 0 && (
         <div className="rise rounded-2xl bg-peach p-3">
-          {head(`5 · Pinpointed and asked: ${request.invites.map((i) => person(i.personId).name).join(", ")}`)}
+          {head(`5 · Pinpointed and ${request.reachOut ? "invited" : "asked"}: ${request.invites.map((i) => person(i.personId).name).join(", ")}`)}
           <p className="text-sm whitespace-pre-line">{request.invites[0].message.split("\n\n")[0]}</p>
         </div>
       )}

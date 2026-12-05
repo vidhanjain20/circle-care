@@ -10,35 +10,25 @@ export const STEPS = { open: 0.9, check: 2.6, each: 0.65, score: 6.5, pin: 7.6, 
 export const SEARCH_MS = STEPS.end * 1000;
 
 export const LOOK: Record<Invite["status"], { word: string; colour: string; dash?: number[]; width: number }> = {
-  asked: { word: "Asked", colour: "#2b5f93", dash: [12, 9], width: 5 },
-  accepted: { word: "Said yes ✓", colour: "#1d6b45", width: 10 },
+  asked: { word: "Pending", colour: "#2b5f93", dash: [12, 9], width: 5 },
+  accepted: { word: "Would love to ✓", colour: "#1d6b45", width: 10 },
   declined: { word: "Can't today", colour: "#8a4b00", dash: [1, 11], width: 5 },
   covered: { word: "Covered", colour: "#55615b", width: 0 },
-  expired: { word: "No answer", colour: "#55615b", width: 0 },
+  expired: { word: "Pending", colour: "#55615b", width: 0 },
 };
 
 const SX = 1.55, SY = 0.88; // the web is wider than it is tall
 const LAYERS = [
-  { tier: 1, name: "1 · Family", radius: 132, edge: 185, fill: "#eae2f7", ink: "#4b3a78" },
+  { tier: 1, name: "1 · Family", radius: 150, edge: 194, fill: "#eae2f7", ink: "#4b3a78" },
   { tier: 2, name: "2 · Friends and neighbours", radius: 232, edge: 282, fill: "#dfebfa", ink: "#1f4a77" },
   { tier: 3, name: "3 · Community", radius: 328, edge: 376, fill: "#ddefe3", ink: "#184333" },
 ];
-const FACT_RADIUS = 408;
 const ANGLE: Record<string, number> = { priya: -2.2, nikki: -0.45, sam: 2.75, lee: 0.5, ade: 1.8, jo: -1.2 };
 
-type Kind = "elder" | "person" | "fact";
+type Kind = "elder" | "person";
 type Node = { id: string; kind: Kind; label: string; tier: number; angle: number; x: number; y: number; vx: number; vy: number; seen: number; pop: number; born: number };
 type Link = { a: string; b: string };
 type Props = { state: State; request?: HelpRequest; searching: boolean; run: number; focus: string | null; onFocus: (id: string) => void; onSearchDone: () => void };
-
-const FACTS: [string, string, (p: State["people"][number]) => boolean][] = [
-  ["free", "Free today", (p) => p.available],
-  ["near", "Within 2 km", (p) => p.km <= 2],
-  ["far", "Lives far away", (p) => p.km > 25],
-  ["visit", "Can visit", (p) => p.tier < 3 || p.dbsChecked],
-  ["pro", "Professional (demo)", (p) => p.verifiedProfessional],
-  ["quiet", "Not asked lately", (p) => !p.lastAskedAt || Date.now() - p.lastAskedAt > 72 * 3_600_000],
-];
 
 const ease = (k: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 
@@ -46,9 +36,9 @@ export default function Circle(props: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef(props);
   const recentre = useRef(() => {});
-  const options = useRef({ layers: true, facts: true });
+  const options = useRef({ layers: true });
   const [moved, setMoved] = useState(false);
-  const [show, setShow] = useState({ layers: true, facts: true });
+  const [show, setShow] = useState({ layers: true });
   useLayoutEffect(() => { live.current = props; options.current = show; });
 
   const searchKey = props.searching ? `${props.request?.id}:${props.run}` : null;
@@ -84,12 +74,7 @@ export default function Circle(props: Props) {
       };
       add("elder", "elder", `${state.elder.name}, ${state.elder.age}`, 0, 0, 0);
       state.people.forEach((p, i) => add(p.id, "person", p.name, p.tier, ANGLE[p.id] ?? i * 1.05, 150 + p.tier * 260 + i * 70));
-      const facts = FACTS.filter(([, , has]) => state.people.some(has));
-      facts.forEach(([id, label], i) => add(id, "fact", label, 4, -1.75 + i * 1.047, 1250 + i * 90));
-      links = [
-        ...state.people.map((p) => ({ a: "elder", b: p.id })),
-        ...facts.flatMap(([id, , has]) => state.people.filter(has).map((p) => ({ a: p.id, b: id }))),
-      ];
+      links = state.people.map((p) => ({ a: "elder", b: p.id }));
     };
 
     const simulate = (t: number, time: number) => {
@@ -103,8 +88,8 @@ export default function Circle(props: Props) {
         let fx = 0, fy = 0;
         const ex = n.x / SX, ey = n.y / SY, r = Math.hypot(ex, ey) || 1;
         const accepted = !searching && request?.invites.some((i) => i.personId === n.id && i.status === "accepted");
-        const target = (accepted ? 190 : n.kind === "fact" ? FACT_RADIUS : LAYERS[n.tier - 1].radius) * openness(n.tier);
-        const radial = (target - r) * (n.kind === "fact" ? 0.02 : 0.032);
+        const target = (accepted ? 190 : LAYERS[n.tier - 1].radius) * openness(n.tier);
+        const radial = (target - r) * 0.032;
         fx += (ex / r) * radial * SX; fy += (ey / r) * radial * SY;
         for (const m of list) {
           if (m === n) continue;
@@ -145,7 +130,7 @@ export default function Circle(props: Props) {
 
       const box = size(), ratio = window.devicePixelRatio || 1;
       if (el.width !== Math.round(box.width * ratio) || el.height !== Math.round(box.height * ratio)) { el.width = Math.round(box.width * ratio); el.height = Math.round(box.height * ratio); }
-      const reach = options.current.facts ? FACT_RADIUS : LAYERS[2].edge;
+      const reach = LAYERS[2].edge;
       if (!manual) {
         const fit = Math.min(1.35, (box.width - 140) / (reach * 2 * SX), (box.height - 60) / (reach * 2 * SY));
         const k = still ? 1 : 0.07;
@@ -183,7 +168,7 @@ export default function Circle(props: Props) {
         if (time > ripple + 3200) ripple = time + (searching ? 100 : 1400);
         const k = (time - ripple) / 3200;
         if (k > 0 && k < 1) {
-          const radius = ease(k) * FACT_RADIUS;
+          const radius = ease(k) * LAYERS[2].edge;
           ctx.globalAlpha = (1 - k) * 0.35; ctx.strokeStyle = "#28634e"; ctx.lineWidth = (1 - k) * 5 + 1; ring(radius); ctx.stroke(); ctx.globalAlpha = 1;
           for (const n of nodes.values()) { const r = Math.hypot(n.x / SX, n.y / SY); if (n.kind !== "elder" && Math.abs(r - radius) < 12 && n.pop < 0.05) n.pop = 1; }
         }
@@ -216,7 +201,6 @@ export default function Circle(props: Props) {
       // Threads of the web.
       for (const [i, l] of links.entries()) {
         const a = nodes.get(l.a)!, b = nodes.get(l.b)!;
-        if (!options.current.facts && b.kind === "fact") continue;
         if (b.born > time) continue;
         const lit = (spot && (l.a === spot || l.b === spot)) || (current && (l.a === current || l.b === current));
         const p = screen(a), q = screen(b), main = l.a === "elder";
@@ -270,7 +254,7 @@ export default function Circle(props: Props) {
           const best = invite.personId === order[0];
           if (arrive > 0.9 && (searching ? best : !!yes)) {
             const call = request?.kind === "call";
-          const title = yes && !searching ? `Pinpointed: ${who.name} ${call ? "said yes" : "is coming"}` : `Best match: ${who.name}`;
+          const title = yes && !searching ? `${who.name} would love to ${request?.reachOut ? "visit" : call ? "chat" : "help"}` : `Best match: ${who.name}`;
             const line = call ? "Can phone from anywhere · free today" : `${who.km} km away · free today`;
             ctx.font = `700 15px "Atkinson Hyperlegible", system-ui`;
             const width = Math.max(ctx.measureText(title).width, ctx.measureText(line).width) + 30;
@@ -284,16 +268,9 @@ export default function Circle(props: Props) {
           }
         });
       });
-      for (const n of [...nodes.values()].sort((a, b) => (a.kind === "fact" ? 0 : 1) - (b.kind === "fact" ? 0 : 1))) {
-        if (n.born > time || (n.kind === "fact" && !options.current.facts)) continue;
+      for (const n of nodes.values()) {
+        if (n.born > time) continue;
         const p = screen(n), grown = alive(n), fade = n.seen * grown;
-        if (n.kind === "fact") {
-          const lit = current && links.some((l) => l.a === current && l.b === n.id);
-          const r = (lit || hover === n.id ? 11 : 6.5) * big * grown * (1 + n.pop * 0.7);
-          ctx.globalAlpha = fade; ctx.fillStyle = lit || hover === n.id ? "#28634e" : "#8d9d95"; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
-          text(n.label, p.x, p.y + r + 15, (lit ? 14 : 12) * big, lit ? 700 : 400, lit ? "#184333" : "#55615b", fade);
-          continue;
-        }
         const invite = request?.invites.find((i) => i.personId === n.id);
         const candidate = request?.candidates.find((c) => c.personId === n.id);
         const known = checked.has(n.id);
@@ -330,7 +307,7 @@ export default function Circle(props: Props) {
     };
 
     const at = (e: { clientX: number; clientY: number }) => { const b = size(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
-    const pick = (x: number, y: number) => [...nodes.values()].reverse().find((n) => (options.current.facts || n.kind !== "fact") && Math.hypot(screen(n).x - x, screen(n).y - y) < (n.kind === "elder" ? 62 : n.kind === "person" ? 40 : 18))?.id ?? null;
+    const pick = (x: number, y: number) => [...nodes.values()].reverse().find((n) => Math.hypot(screen(n).x - x, screen(n).y - y) < (n.kind === "elder" ? 62 : 40))?.id ?? null;
     const down = (e: PointerEvent) => { el.setPointerCapture(e.pointerId); const p = at(e); hold = { id: pick(p.x, p.y), sx: p.x, sy: p.y, moved: 0 }; };
     const move = (e: PointerEvent) => {
       const p = at(e);
@@ -382,8 +359,8 @@ export default function Circle(props: Props) {
         </ul>
       )}
       <div className="absolute top-0 right-0 flex gap-2">
-        {(["layers", "facts"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={show[k]} onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))} className={`${chip} ${show[k] ? "border-brand bg-brand text-white" : "border-brand bg-white text-brand"}`}>{k === "layers" ? "Layers" : "Facts"}</button>
+        {(["layers"] as const).map((k) => (
+          <button key={k} type="button" aria-pressed={show[k]} onClick={() => setShow((s) => ({ ...s, [k]: !s[k] }))} className={`${chip} ${show[k] ? "border-brand bg-brand text-white" : "border-brand bg-white text-brand"}`}>Layers</button>
         ))}
         {moved && <button type="button" onClick={() => recentre.current()} className={`${chip} border-foreground bg-foreground text-background`}>Recentre</button>}
       </div>

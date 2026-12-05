@@ -31,6 +31,10 @@ Use this version for any piece that is not merged by the 15:00 freeze.
 
 About the web on `/network`: it is a replay of how fixed rules chose who to ask, shown after the decision is made. Say "watch how Circle worked it out", never "the AI is searching". It takes about ten seconds; press Esc to skip. Gerald's photo is a generated picture of a fictional person.
 
+## Offered visits (new)
+
+"Asking is the hardest part. So after a quiet week, someone can offer first. Gerald is never told it is because he might be lonely, and he can say not today." Say the quiet week is **simulated**: nothing is monitored.
+
 ## Why it matters
 
 Help and company depend on someone remembering to ask, or one relative organising everyone. Age UK estimates 1.2 million older people will be lonely this festive season ([reported 4 Dec 2026](https://socialcare.today/2026/12/04/880000-older-people-wont-speak-to-anyone-on-christmas-day/)).

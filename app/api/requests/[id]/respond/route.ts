@@ -15,7 +15,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const state = getState();
   state.log.push(`${personId} said ${answer}`);
-  if (answer === "yes") return Response.json({ request, address: ELDER_ADDRESS });
+  if (answer === "yes") return Response.json(request.reachOut ? { request } : { request, address: ELDER_ADDRESS });
 
   const wave = Math.max(...request.invites.map((i) => i.wave));
   if (request.invites.filter((i) => i.wave === wave).every((i) => i.status === "declined")) await advance(state, request);

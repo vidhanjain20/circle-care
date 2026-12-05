@@ -73,10 +73,14 @@ export default function NetworkPage() {
   const elapsed = request ? (request.acceptedAt ?? now) - request.createdAt : 0;
   const headline = !request ? `${state.elder.name}'s circle is ready`
     : searching ? "Working out who to ask…"
-    : request.status === "matching" ? "Asking the right people…"
+    : request.welcome === "no" ? "Not today, and that's fine"
+    : request.status === "matching" ? (request.reachOut ? "Inviting people to pop in…" : "Asking the right people…")
     : request.status === "unfilled" ? "Nobody yet: alert the family"
     : request.status === "done" ? "Done ✓"
-    : `${yes ? name(yes.personId) : "Someone"} said yes`;
+    : request.welcome === "yes" ? `${yes ? name(yes.personId) : "Someone"} is coming over`
+    : `${yes ? name(yes.personId) : "Someone"} would love to ${request.reachOut ? "visit" : request.kind === "call" ? "chat" : "help"}`;
+  const canReachOut = !searching && request?.status !== "matching" && !(request?.reachOut && request.status === "accepted");
+  const reachOut = () => { fetch("/api/reachout", { method: "POST" }).catch(() => {}); };
   const gaps = circleGaps(state.people).map(plainGap);
 
   return (
@@ -84,12 +88,12 @@ export default function NetworkPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 key={headline} className="rise font-display text-4xl text-deep" aria-live="polite">{headline}</h1>
-          <p className="mt-1 text-xl text-muted">{request ? `“${request.originalText}”` : "Ask once. Someone you trust says yes."}</p>
+          <p className="mt-1 text-xl text-muted">{!request ? "Ask once. Someone you trust says yes." : request.reachOut ? "Gerald did not ask. People are invited to offer a visit." : `“${request.originalText}”`}</p>
           {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}
         </div>
         <div className="text-right">
           <p className={`text-7xl font-extrabold tabular-nums leading-none tracking-tight ${request?.acceptedAt ? "text-yes" : ""}`}>{!request ? "0:00.0" : request.status === "unfilled" ? "—" : clock(elapsed)}</p>
-          <p className="mt-1 text-base font-bold">{request?.acceptedAt ? "from ask to first yes" : "help clock"} <span className="font-normal text-muted">· demo measurement</span></p>
+          <p className="mt-1 text-base font-bold">{request?.acceptedAt ? (request.reachOut ? "to the first offer" : "from ask to first yes") : "help clock"} <span className="font-normal text-muted">· demo measurement</span></p>
         </div>
       </header>
 
@@ -137,6 +141,7 @@ export default function NetworkPage() {
               })}
             </section>
           ))}
+          {canReachOut && <button type="button" onClick={reachOut} className="press self-start rounded-full border-2 border-brand bg-white px-5 py-2 font-bold text-brand">Simulate a quiet week</button>}
           {gaps.map((g) => <p key={g} className="rounded-2xl border-[3px] border-no bg-white p-3 font-bold text-no">{g}</p>)}
           {request?.thankYou && <p className="rise rounded-2xl bg-brand p-4 text-lg font-bold text-white">“{request.thankYou}”<span className="block text-sm font-normal">Gerald says thank you</span></p>}
           {!searching && state.log.length > 0 && (

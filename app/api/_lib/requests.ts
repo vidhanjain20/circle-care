@@ -22,7 +22,7 @@ export function findRequest(id: string) {
 
 function overLimit(state: State) {
   const today = new Date().setHours(0, 0, 0, 0);
-  return state.requests.filter((r) => r.createdAt >= today).length >= DAILY_LIMIT;
+  return state.requests.filter((r) => !r.reachOut && r.createdAt >= today).length >= DAILY_LIMIT;
 }
 
 function alertCoordinator(state: State, request: HelpRequest) {
@@ -43,7 +43,10 @@ export async function advance(state: State, request: HelpRequest) {
   try {
     const wave = Math.max(0, ...request.invites.map((i) => i.wave)) + 1;
     const people = ids.flatMap((id) => state.people.filter((p) => p.id === id));
-    const messages = await Promise.all(people.map((p) => draftInvite(request, p)));
+    // Offered visits use one fixed line: it never says why, and never mentions loneliness.
+    const messages = await Promise.all(people.map(async (p) => request.reachOut
+      ? `Hi ${p.name}, would you like to pop in on ${state.elder.name}? No request and no obligation, only if you fancy it.`
+      : draftInvite(request, p)));
     if (request.status !== "matching") return; // someone said yes while we were writing
     people.forEach((person, n) => {
       request.invites.push({ personId: person.id, wave, message: messages[n], status: "asked" });
@@ -81,6 +84,20 @@ export async function createRequest(text: unknown) {
     status: "matching",
     candidates: rank(state.people, parsed.kind, createdAt),
     invites: [],
+  };
+  state.requests.push(request);
+  await advance(state, request);
+  return Response.json(request, { status: 201 });
+}
+
+export async function createReachOut() {
+  const state = getState();
+  if (state.requests.some((r) => r.status === "matching" || (r.reachOut && r.status === "accepted" && r.welcome !== "no")))
+    return error("Finish the current request first", 409);
+  const createdAt = Date.now();
+  const request: HelpRequest = {
+    kind: "visit", title: "A friendly visit", message: "", originalText: "A friendly visit (Gerald did not ask)", reachOut: true,
+    id: crypto.randomUUID(), createdAt, status: "matching", candidates: rank(state.people, "visit", createdAt), invites: [],
   };
   state.requests.push(request);
   await advance(state, request);

@@ -12,5 +12,7 @@ export type HelpRequest = Parsed & {
   id: string; originalText: string; createdAt: number; acceptedAt?: number;
   status: "matching" | "accepted" | "done" | "unfilled";
   candidates: Candidate[]; invites: Invite[]; thankYou?: string;
+  /** Circle invited people to offer a visit; Gerald did not ask. `welcome` is Gerald's answer to the offer. */
+  reachOut?: boolean; welcome?: "yes" | "no";
 };
 export type State = { elder: { id: string; name: string; age: number }; people: Person[]; requests: HelpRequest[]; log: string[] };
