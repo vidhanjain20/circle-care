@@ -98,3 +98,18 @@ Veer checks the parsing against Mo's screen.
 ## Safety
 
 Circle is about wellbeing, not diagnosis. Skills and checks are fictional demo data. Real vetting is not built.
+
+## UI prototype: CareCircle (for review)
+
+`prototypes/carecircle/` holds Shirley's UI design as a standalone Vite and Express app with its own tests, so the team can compare styles. It is **not connected** to the main app. Needs Node 24.
+
+```sh
+cd prototypes/carecircle
+npm ci
+cp .env.example .env     # then set PORT=3001 if the main app is on 3000
+npm run build && npm start
+```
+
+Design notes: [design system](prototypes/carecircle/docs/DESIGN_SYSTEM.md) · [accessibility](prototypes/carecircle/docs/ACCESSIBILITY.md) · [joining it to the main app](prototypes/carecircle/docs/ADAPTIVE_ACCESSIBILITY.md#team-repository-reference)
+
+To settle before any merge: its emergency "999" wording (the team removed the 999 rule from Circle), the product name (CareCircle or Circle), and which style the main screens adopt.
