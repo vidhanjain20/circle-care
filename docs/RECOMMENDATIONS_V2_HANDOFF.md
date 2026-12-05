@@ -11,12 +11,14 @@ Use Node 24. The existing Vitest package requires Node 22.12 or newer on its sup
 npm ci
 npm test
 npx tsc --noEmit
-npm run build -- --webpack
+npm run lint
+npm run build
 node scripts/recommendations-demo.mjs
 ```
 
 The last command compiles the engine into ignored `build/recommendations/` and runs five scenarios.
-The bundled Webpack build passed here. Default Turbopack compilation hit a local worker-port restriction.
+The default production build passed after synchronising with `main` and running `npm ci` under Node 24.
+The earlier isolated build also passed with Next.js's bundled `--webpack` option.
 No API key is needed. No messages, payments, camera feeds, or wearable feeds are sent or received.
 The fake clock advances inside `runScenarios()`. Callers also pass `now` into every time-dependent operation.
 
@@ -102,6 +104,109 @@ Every candidate appears in recommendation results, including excluded candidates
 `invitationReady` is separate from task eligibility.
 Unknown travel time permits only provisional ranking. It never permits dispatch.
 The task catalogue is controlled by code. Parser text cannot reduce its requirements.
+
+## Algorithms and ordering
+
+Mandatory rules run before ranking. A high score cannot bypass a failed rule.
+Family and designated trusted contacts have priority 1. Friends and neighbours have priority 2.
+Other approved helpers have priority 3. Rank by score within each priority.
+Then use the oldest pair invitation and stable helper ID to break ties.
+Keep full precision during sorting. Round only presentation values.
+
+```text
+requestScore = 100 * (0.40 * travelFit + 0.30 * mutualPreferenceFit
+                   + 0.20 * requestRotation + 0.10 * spareCapacity)
+companionshipScore = 100 * (0.50 * interestOverlap + 0.25 * communicationFit
+                         + 0.15 * mutualFeedback + 0.10 * requestRotation)
+```
+
+All components are clamped to 0–1.
+Travel fit is 1 for remote support. In person, use supplied travel time and its applicable limit.
+Without travel time, use distance only for provisional ranking. Defer the invitation.
+Mutual preference uses the lower of the two people's relevant preference averages.
+Unknown soft preferences use 0.5. Explicit exclusions remain mandatory rules.
+Rotation uses elapsed invitation hours, capped at 72. Never-invited pairs receive 1.
+Spare capacity uses committed support minutes, including reservations, against the helper's daily budget.
+Interest overlap uses the shared interest count divided by the combined unique interest count.
+Unknown interests use 0.5. Known disjoint interests use 0.
+Latest explicit pair feedback controls repeat recommendations. Activity-only feedback applies only to that activity.
+
+Check-ins use explicit company requests, confirmed contact intervals, enabled schedules, or valid mock observations.
+Unsolicited proposals respect recipient preferences and the 48-hour gap.
+The helper queue places approved explicit requests before known contact intervals.
+Scheduled check-ins with unknown contact history have a separate group.
+
+Coverage returns structural, available, and contactable counts for each task, mode, and window.
+Missing required data produces an unknown status. Suggestions never change membership or send invitations.
+Helper dependence uses completed history only, after at least five completed tasks.
+
+## Typed contracts and example
+
+Import the contracts from `lib/recommendations/contracts.ts`.
+Use their Zod schemas at an API boundary before passing values to engine functions.
+
+| Contract | Required structure |
+| --- | --- |
+| `Context` | `elders`, `helpers`, `relationships`, `interactions`, `observations`, `bookings`, `notifications`, `proposalHistory` arrays |
+| `SupportRequest` | ID, elder ID, revision, source, task, mode, window, duration minutes, expiry, shareable description |
+| `Relationship` | Elder ID, helper ID, relationship type, approved membership, blocks, task permissions, home-visit permission |
+| `Helper` | Offered tasks and modes, availability windows, travel limits, daily budget, preferences, task evidence, notification settings |
+| `Recommendation` | Mode, evaluated time, policy version, request ID, all evaluated candidates |
+| Candidate | Helper ID, eligibility, priority tier, score components, reasons, missing information, invitation readiness, activities |
+| `MatchCommand` | Request ID, revision, expected version, idempotency key, simulated actor, action, optional action-specific fields |
+| `CommandResult` | Success flag, result code, current status/version, optional reservation or assignment ID, new notification intents |
+
+Principal signatures:
+
+```ts
+recommendHelpers(context: Context, request: SupportRequest, now: number): Recommendation
+recommendCompanions(context: Context, request: SupportRequest, now: number): Recommendation
+suggestCheckins(context: Context, now: number)
+assessCircleCoverage(context: Context, elderId: string, window: TimeWindow, now: number)
+createMatchStore(context: Context, requests: SupportRequest[], addresses?: Record<string, string>): MatchStore
+applyMatchCommand(store: MatchStore, command: unknown, now: number): CommandResult
+```
+
+This synthetic example shows the request approval and provisional reservation sequence.
+Import paths are relative to a caller at the repository root.
+
+```ts
+import { demoContext, demoRequest, DEMO_NOW } from "./lib/recommendations/fixtures";
+import { recommendHelpers } from "./lib/recommendations/recommend";
+import { createMatchStore, applyMatchCommand } from "./lib/recommendations/lifecycle";
+
+const context = demoContext();
+const request = demoRequest();
+const shortlist = recommendHelpers(context, request, DEMO_NOW);
+const store = createMatchStore(context, [request]);
+const elder = { role: "elder", id: "gerald", simulated: true } as const;
+const system = { role: "system", id: "demo", simulated: true } as const;
+const helper = { role: "helper", id: "nikki", simulated: true } as const;
+
+applyMatchCommand(store, {
+  requestId: request.id, revision: 1, expectedVersion: 0,
+  idempotencyKey: "approve-1", actor: elder, action: "approve_request",
+}, DEMO_NOW);
+applyMatchCommand(store, {
+  requestId: request.id, revision: 1, expectedVersion: 1,
+  idempotencyKey: "dispatch-1", actor: system, action: "dispatch",
+}, DEMO_NOW);
+const offer = applyMatchCommand(store, {
+  requestId: request.id, revision: 1, expectedVersion: 2,
+  idempotencyKey: "offer-1", actor: helper, action: "accept",
+}, DEMO_NOW + 10_000);
+// offer.status is reserved_pending_elder. No assignment or address is released.
+const match = applyMatchCommand(store, {
+  requestId: request.id, revision: 1, expectedVersion: 3,
+  idempotencyKey: "confirm-1", actor: elder, action: "confirm",
+}, DEMO_NOW + 25_000);
+// match.status is matched. Check result.ok and result.code after every real API command.
+```
+
+The example uses fixture-generated data, not production profiles.
+Fixtures include Gerald and Rose, six helpers, pair permissions, fictional evidence, and one derived mock observation.
+The original `lib/seed.ts` remains unchanged.
+The harness demonstrates failure branches without credentials, messaging, or raw sensor data.
 
 ## Commands and consent
 
@@ -231,3 +336,18 @@ Safety checks inspect consent, permissions, public projections, and duplicate bo
 They assess the supplied scenarios, not unseen production traffic.
 
 See `docs/RECOMMENDATIONS_V2_VERIFICATION.md` for executed commands and actual results.
+
+## Integration status and outstanding decisions
+
+Publication branch: `maron/recommendation-engine`. Pull request base: `main`.
+The branch includes the parser and elder-screen implementations from current `main`.
+Their source files and shared contracts match the base branch. Our change does not replace them.
+
+The engine and synthetic harness are ready for integration review.
+The production API and shared screens still use the legacy acceptance lifecycle.
+The team must agree on V2 route names, viewer identity, reservation storage, and UI state mapping before connecting them.
+No schema or source merge conflict occurred during this synchronisation.
+Do not merge or enable V2 outreach until the named owners complete the integration checklist.
+
+Procedural text follows short, direct writing principles. Formal ASD-STE100 compliance is not claimed.
+Ponytail principles were applied: inspect callers, preserve contracts, reuse installed packages, and test consequential branches.
