@@ -9,7 +9,9 @@ const RINGS = [175, 252, 318];
 // Fixed positions: ring by tier, angle by person.
 const ANGLE: Record<string, number> = { priya: -90, nikki: -20, sam: 200, ade: 150, jo: 90, lee: 30 };
 
-const INK = "#1a1a1a", BLUE = "#0b3d91", GREEN = "#146c2e", ORANGE = "#9a4a00", GREY = "#595959";
+// Colours come from network.css so the dark stage view and the light view share one screen.
+const INK = "var(--n-ink)", BLUE = "var(--n-blue)", GREEN = "var(--n-green)", ORANGE = "var(--n-orange)", GREY = "var(--n-grey)";
+const BG = "var(--n-bg)", CARD = "var(--n-card)", CORE = "var(--n-core)";
 
 type Look = { word: string; colour: string; dash?: string; width: number };
 const LOOK: Record<Invite["status"], Look> = {
@@ -24,6 +26,12 @@ function place(person: Person, index: number) {
   const r = RINGS[person.tier - 1];
   const a = ((ANGLE[person.id] ?? index * 55) * Math.PI) / 180;
   return { x: C.x + r * Math.cos(a), y: C.y + r * Math.sin(a) };
+}
+
+// A gentle curve from Gerald to a person.
+function link(to: { x: number; y: number }) {
+  const mx = (C.x + to.x) / 2, my = (C.y + to.y) / 2;
+  return `M ${C.x} ${C.y} Q ${mx - (to.y - C.y) * 0.18} ${my + (to.x - C.x) * 0.18} ${to.x} ${to.y}`;
 }
 
 const short = (text: string) => (text.length > 30 ? `${text.slice(0, 29)}…` : text);
@@ -60,13 +68,13 @@ function useLiveState() {
   return { state, now, offline };
 }
 
-function Graph({ state, request }: { state: State; request?: HelpRequest }) {
+function Graph({ state, request, focus, onFocus }: { state: State; request?: HelpRequest; focus: string | null; onFocus: (id: string) => void }) {
   const matching = request?.status === "matching";
   const wave = request ? Math.max(0, ...request.invites.map((i) => i.wave)) : 0;
   return (
-    <svg viewBox="0 0 900 830" className="h-full max-h-[calc(100vh-150px)] w-full" role="img" aria-label="Gerald's circle. The list beside this picture gives the same information in words.">
+    <svg viewBox="0 0 900 830" className="h-full max-h-[calc(100vh-150px)] w-full" role="group" aria-label="Gerald's circle. The list beside this picture gives the same information in words.">
       <defs>
-        <radialGradient id="glow"><stop offset="0%" stopColor="#0b3d91" stopOpacity="0.16" /><stop offset="100%" stopColor="#0b3d91" stopOpacity="0" /></radialGradient>
+        <radialGradient id="glow"><stop offset="0%" style={{ stopColor: BLUE }} stopOpacity="0.22" /><stop offset="100%" style={{ stopColor: BLUE }} stopOpacity="0" /></radialGradient>
       </defs>
       <circle cx={C.x} cy={C.y} r={300} fill="url(#glow)" />
       {RINGS.map((r) => <circle key={r} cx={C.x} cy={C.y} r={r} fill="none" stroke={INK} strokeOpacity={0.12} strokeWidth={2} />)}
@@ -86,7 +94,13 @@ function Graph({ state, request }: { state: State; request?: HelpRequest }) {
         const to = place(p, index);
         return (
           <g key={`${request!.id}-${p.id}-${invite.status === "accepted" ? "yes" : "line"}`} className="grow" style={{ animationDelay: `${(index % 3) * 0.12}s` }}>
-            <line x1={C.x} y1={C.y} x2={to.x} y2={to.y} stroke={look.colour} strokeWidth={look.width} strokeDasharray={look.dash} strokeLinecap="round" className={invite.status === "asked" ? "march" : undefined} />
+            <path d={link(to)} fill="none" stroke={look.colour} strokeWidth={look.width} strokeDasharray={look.dash} strokeLinecap="round" opacity={focus && focus !== p.id ? 0.25 : 1} className={invite.status === "asked" ? "march" : undefined} />
+            {(invite.status === "asked" || invite.status === "accepted") && [0, 0.7].map((delay) => (
+              // The signal travels out while asking, and back to Gerald once someone says yes.
+              <circle key={`${invite.status}-${delay}`} className="signal" r={7} fill={look.colour} opacity={focus && focus !== p.id ? 0.25 : 1}>
+                <animateMotion dur="1.4s" begin={`${delay}s`} repeatCount="indefinite" path={link(to)} keyPoints={invite.status === "accepted" ? "1;0" : "0;1"} keyTimes="0;1" calcMode="linear" />
+              </circle>
+            ))}
           </g>
         );
       })}
@@ -101,19 +115,19 @@ function Graph({ state, request }: { state: State; request?: HelpRequest }) {
         const yes = invite?.status === "accepted";
         const faded = ruledOut || invite?.status === "covered" || invite?.status === "expired";
         return (
-          <g key={p.id} className="node" opacity={faded ? 0.5 : 1}>
+          <g key={p.id} className="node" opacity={focus ? (focus === p.id ? 1 : 0.3) : faded ? 0.5 : 1} role="button" tabIndex={0} aria-pressed={focus === p.id} onMouseDown={(e) => e.preventDefault()} aria-label={`${p.name}, ${p.relationship}: ${word}`} onClick={() => onFocus(p.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onFocus(p.id); } }}>
             {yes && <circle className="halo" style={{ transformOrigin: `${x}px ${y}px` }} cx={x} cy={y} r={44} fill="none" stroke={GREEN} strokeWidth={6} />}
             <g key={invite?.status ?? "idle"} className={invite ? "pop" : undefined} style={{ transformOrigin: `${x}px ${y}px` }}>
-              <circle cx={x} cy={y} r={44} fill={yes ? GREEN : "#ffffff"} stroke={look?.colour ?? (ruledOut ? GREY : INK)} strokeWidth={invite ? 6 : 3} strokeDasharray={ruledOut ? "6 7" : undefined} />
-              <text x={x} y={y + 10} textAnchor="middle" fontSize={30} fontWeight={800} fill={yes ? "#ffffff" : INK}>{p.name[0]}</text>
+              <circle cx={x} cy={y} r={44} fill={yes ? GREEN : CARD} stroke={look?.colour ?? (ruledOut ? GREY : INK)} strokeWidth={invite ? 6 : 3} strokeDasharray={ruledOut ? "6 7" : undefined} />
+              <text x={x} y={y + 10} textAnchor="middle" fontSize={30} fontWeight={800} fill={yes ? BG : INK}>{p.name[0]}</text>
             </g>
-            <text x={x} y={y + 70} textAnchor="middle" fontSize={22} fontWeight={800} fill={INK} stroke="#fffbf5" strokeWidth={6} paintOrder="stroke">{p.name}</text>
-            <text x={x} y={y + 92} textAnchor="middle" fontSize={17} fontWeight={600} fill={look?.colour ?? GREY} stroke="#fffbf5" strokeWidth={6} paintOrder="stroke">{word}</text>
+            <text x={x} y={y + 70} textAnchor="middle" fontSize={22} fontWeight={800} fill={INK} stroke={BG} strokeWidth={6} paintOrder="stroke">{p.name}</text>
+            <text x={x} y={y + 92} textAnchor="middle" fontSize={17} fontWeight={600} fill={look?.colour ?? GREY} stroke={BG} strokeWidth={6} paintOrder="stroke">{word}</text>
           </g>
         );
       })}
 
-      <circle cx={C.x} cy={C.y} r={66} fill={BLUE} />
+      <circle cx={C.x} cy={C.y} r={66} fill={CORE} />
       <text x={C.x} y={C.y + 2} textAnchor="middle" fontSize={26} fontWeight={800} fill="#fff">{state.elder.name}</text>
       <text x={C.x} y={C.y + 28} textAnchor="middle" fontSize={17} fill="#fff">{state.elder.age}</text>
     </svg>
@@ -122,9 +136,15 @@ function Graph({ state, request }: { state: State; request?: HelpRequest }) {
 
 export default function NetworkPage() {
   const { state, now, offline } = useLiveState();
-  if (!state) return <main className="p-8 text-2xl font-bold">{offline ? "Cannot reach the server." : "Loading the circle…"}</main>;
+  const [dark, setDark] = useState(true);
+  const [picked, setPicked] = useState<{ id: string; requestId: string } | null>(null);
+  if (!state) return <main className="net dark min-h-screen p-8 text-2xl font-bold">{offline ? "Cannot reach the server." : "Loading the circle…"}</main>;
 
   const request = state.requests[state.requests.length - 1];
+  // A highlight belongs to one request, so a new request or a reset clears it.
+  const requestId = request?.id ?? "";
+  const focus = picked?.requestId === requestId ? picked.id : null;
+  const toggleFocus = (id: string) => setPicked(focus === id ? null : { id, requestId });
   const name = (id: string) => state.people.find((p) => p.id === id)?.name ?? id;
   const yes = request?.invites.find((i) => i.status === "accepted");
   const elapsed = request ? (request.acceptedAt ?? now) - request.createdAt : 0;
@@ -136,14 +156,15 @@ export default function NetworkPage() {
   const gaps = circleGaps(state.people);
 
   return (
-    <main className="net flex min-h-screen flex-col gap-3 p-5">
+    <main className={`net ${dark ? "dark" : ""} flex min-h-screen flex-col gap-3 p-5`}>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 key={headline} className="rise text-4xl font-extrabold tracking-tight" aria-live="polite">{headline}</h1>
-          <p className="mt-1 text-xl text-muted">{request ? `“${request.originalText}”` : "Ask once. Someone you trust says yes."}</p>
-          {offline && <p className="font-bold text-no">Connection lost. Showing the last update.</p>}
+          <p className="mt-1 text-xl text-[var(--n-grey)]">{request ? `“${request.originalText}”` : "Ask once. Someone you trust says yes."}</p>
+          {offline && <p className="font-bold text-[var(--n-orange)]">Connection lost. Showing the last update.</p>}
         </div>
-        <div className={`rounded-3xl border-[3px] px-6 py-2 text-right transition-colors duration-500 ${request?.acceptedAt ? "border-yes bg-yes text-white" : "border-foreground bg-white"}`}>
+        <button type="button" onClick={() => setDark(!dark)} className="press ml-auto rounded-full border-2 border-[var(--n-line)] px-4 py-2 text-sm font-bold">{dark ? "Light view" : "Stage view"}</button>
+        <div className={`rounded-3xl border-[3px] px-6 py-2 text-right transition-colors duration-500 ${request?.acceptedAt ? "border-[var(--n-green)] bg-[var(--n-green)] text-[var(--n-bg)]" : "border-[var(--n-ink)] bg-[var(--n-card)]"}`}>
           <p className="text-sm font-bold">{request?.acceptedAt ? "First yes in" : "Help clock"}</p>
           <p className="text-6xl font-extrabold tabular-nums tracking-tight">{!request ? "0:00.0" : request.status === "unfilled" ? "—" : clock(elapsed)}</p>
           <p className="text-xs">Demo measurement</p>
@@ -151,26 +172,36 @@ export default function NetworkPage() {
       </header>
 
       <div className="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Graph state={state} request={request} />
+        <div className="relative">
+          <Graph state={state} request={request} focus={focus} onFocus={toggleFocus} />
+          <ul className="pointer-events-none absolute bottom-0 left-0 rounded-2xl border border-[var(--n-line)] bg-[var(--n-card)] px-3 py-2 text-sm font-bold">
+            {(["asked", "accepted", "declined"] as const).map((s) => (
+              <li key={s} className="flex items-center gap-2">
+                <svg width="34" height="8" aria-hidden="true"><line x1="3" y1="4" x2="31" y2="4" stroke={LOOK[s].colour} strokeWidth="5" strokeDasharray={s === "asked" ? "8 7" : s === "declined" ? "1 8" : undefined} strokeLinecap="round" /></svg>
+                {LOOK[s].word}
+              </li>
+            ))}
+          </ul>
+        </div>
         <aside className="flex flex-col gap-3 overflow-y-auto lg:max-h-[calc(100vh-150px)]">
           <h2 className="text-xl font-extrabold">Why each person</h2>
-          {!request && <p className="text-muted">Reasons appear as soon as Gerald asks.</p>}
+          {!request && <p className="text-[var(--n-grey)]">Reasons appear as soon as Gerald asks.</p>}
           {request?.candidates.map((c, i) => {
             const invite = request.invites.find((x) => x.personId === c.personId);
             return (
-              <div key={`${request.id}-${c.personId}`} className="rise rounded-2xl border-2 border-foreground/15 bg-white px-4 py-2" style={{ animationDelay: `${i * 0.06}s` }}>
+              <button type="button" onClick={() => toggleFocus(c.personId)} aria-pressed={focus === c.personId} key={`${request.id}-${c.personId}`} className={`rise press shrink-0 rounded-2xl border-2 bg-[var(--n-card)] px-4 py-2 text-left ${focus === c.personId ? "border-[var(--n-blue)]" : "border-[var(--n-line)]"}`} style={{ animationDelay: `${i * 0.06}s` }}>
                 <p className="flex justify-between gap-2 font-bold">
                   <span>{name(c.personId)}</span>
                   <span style={{ color: invite ? LOOK[invite.status].colour : GREY }}>{invite ? LOOK[invite.status].word : c.eligible ? "Waiting" : "Ruled out"}</span>
                 </p>
-                <p className="text-sm text-muted">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</p>
-              </div>
+                <p className="text-sm text-[var(--n-grey)]">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</p>
+              </button>
             );
           })}
-          {gaps.map((g) => <p key={g} className="rounded-2xl border-[3px] border-no bg-white p-3 font-bold text-no">{g}</p>)}
-          {request?.thankYou && <p className="rise rounded-2xl bg-brand p-4 text-lg font-bold text-white">💛 “{request.thankYou}”</p>}
+          {gaps.map((g) => <p key={g} className="rounded-2xl border-[3px] border-[var(--n-orange)] bg-[var(--n-card)] p-3 font-bold text-[var(--n-orange)]">{g}</p>)}
+          {request?.thankYou && <p className="rise rounded-2xl bg-[var(--n-core)] p-4 text-lg font-bold text-white">💛 “{request.thankYou}”</p>}
           {state.log.length > 0 && (
-            <ol className="text-sm text-muted">{state.log.slice(-5).map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ol>
+            <ol className="text-sm text-[var(--n-grey)]">{state.log.slice(-5).map((line, i) => <li key={`${i}-${line}`}>{line}</li>)}</ol>
           )}
         </aside>
       </div>

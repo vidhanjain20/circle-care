@@ -1,5 +1,18 @@
 /* Motion for the judge screen. Calm, critically damped easing; everything has a reduced-motion fallback. */
-.net { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
+.net {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --n-bg: #fffbf5; --n-card: #ffffff; --n-ink: #1a1a1a; --n-grey: #595959; --n-line: #1a1a1a2e;
+  --n-blue: #0b3d91; --n-green: #146c2e; --n-orange: #9a4a00; --n-core: #0b3d91;
+  background: var(--n-bg); color: var(--n-ink); transition: background-color 0.4s ease, color 0.4s ease;
+}
+.net.dark {
+  --n-bg: #0b1220; --n-card: #141d30; --n-ink: #f4f6fb; --n-grey: #aab4c8; --n-line: #f4f6fb33;
+  --n-blue: #7fb0ff; --n-green: #5fd38a; --n-orange: #ffb066; --n-core: #2457b8;
+}
+.net .press { transition: transform 0.1s ease-out; cursor: pointer; }
+.net .press:active { transform: scale(0.97); }
+.net [role="button"] { cursor: pointer; }
+.net [role="button"]:focus-visible { outline: 3px solid var(--n-blue); outline-offset: 4px; }
 .net .ripple { transform-origin: 450px 400px; animation: ripple 2.4s var(--ease) infinite; opacity: 0; }
 .net .burst { transform-origin: 450px 400px; animation: ripple 1.1s var(--ease) 1 forwards; opacity: 0; }
 .net .grow { transform-origin: 450px 400px; animation: grow 0.55s var(--ease) both; }
@@ -18,7 +31,7 @@
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .net .ripple, .net .burst, .net .halo { display: none; }
+  .net .ripple, .net .burst, .net .halo, .net .signal { display: none; }
   .net .march, .net .pop { animation: none; }
   .net .grow, .net .rise { animation: fade 0.2s ease both; }
 }
