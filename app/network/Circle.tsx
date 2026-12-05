@@ -269,6 +269,7 @@ export default function Circle(props: Props) {
         if (hold.id && nodes.get(hold.id)?.kind === "person") live.current.onFocus(hold.id);
         else if (!hold.id && live.current.focus) live.current.onFocus(live.current.focus);
       }
+      if (hold && hold.moved >= 6) hover = null; // let go of the highlight after a drag
       hold = null;
     };
     const leave = () => { if (!hold) hover = null; };
