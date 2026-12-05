@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { circleGaps } from "@/lib/match";
 import type { HelpRequest, Invite, Person, State } from "@/lib/types";
+import SearchWeb from "./SearchWeb";
 import "./network.css";
 
 const C = { x: 450, y: 400 };
@@ -45,8 +46,10 @@ function useLiveState() {
   const [state, setState] = useState<State | null>(null);
   const [now, setNow] = useState(0);
   const [offline, setOffline] = useState(false);
+  // The request that was already there when this screen opened: no search replay for it.
+  const [opened, setOpened] = useState<string | null>(null);
   useEffect(() => {
-    let alive = true, busy = false;
+    let alive = true, busy = false, first = true;
     const poll = async () => {
       if (busy) return;
       busy = true;
@@ -54,7 +57,12 @@ function useLiveState() {
         const r = await fetch("/api/state", { cache: "no-store" });
         if (!r.ok) throw new Error();
         const next = (await r.json()) as State;
-        if (alive) { setState(next); setOffline(false); }
+        if (alive) {
+          if (first) setOpened(next.requests[next.requests.length - 1]?.id ?? "");
+          first = false;
+          setState(next);
+          setOffline(false);
+        }
       } catch {
         if (alive) setOffline(true);
       }
@@ -65,7 +73,7 @@ function useLiveState() {
     const b = setInterval(() => setNow(Date.now()), 100);
     return () => { alive = false; clearInterval(a); clearInterval(b); };
   }, []);
-  return { state, now, offline };
+  return { state, now, offline, opened };
 }
 
 function Graph({ state, request, focus, onFocus }: { state: State; request?: HelpRequest; focus: string | null; onFocus: (id: string) => void }) {
@@ -135,7 +143,8 @@ function Graph({ state, request, focus, onFocus }: { state: State; request?: Hel
 }
 
 export default function NetworkPage() {
-  const { state, now, offline } = useLiveState();
+  const { state, now, offline, opened } = useLiveState();
+  const [searched, setSearched] = useState<string | null>(null);
   const [dark, setDark] = useState(true);
   const [picked, setPicked] = useState<{ id: string; requestId: string } | null>(null);
   if (!state) return <main className="net dark min-h-screen p-8 text-2xl font-bold">{offline ? "Cannot reach the server." : "Loading the circle…"}</main>;
@@ -145,11 +154,19 @@ export default function NetworkPage() {
   const requestId = request?.id ?? "";
   const focus = picked?.requestId === requestId ? picked.id : null;
   const toggleFocus = (id: string) => setPicked(focus === id ? null : { id, requestId });
+  // A new request plays the search once. Any answer ends it at once, and reduced motion skips it.
+  const searching = !!request && request.status === "matching" && request.id !== opened && request.id !== searched
+    && request.invites.every((i) => i.status === "asked")
+    && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finishSearch = () => setSearched(requestId);
+  const options = request?.candidates.filter((c) => c.eligible) ?? [];
+  const ruledOut = request?.candidates.filter((c) => !c.eligible) ?? [];
   const name = (id: string) => state.people.find((p) => p.id === id)?.name ?? id;
   const yes = request?.invites.find((i) => i.status === "accepted");
   const elapsed = request ? (request.acceptedAt ?? now) - request.createdAt : 0;
   const headline = !request ? `${state.elder.name}'s circle is ready`
-    : request.status === "matching" ? "Finding the right person…"
+    : searching ? "Searching Gerald’s circle…"
+    : request.status === "matching" ? "Asking the right people…"
     : request.status === "unfilled" ? "Nobody yet: alert the family"
     : request.status === "done" ? "Done ✓"
     : `${yes ? name(yes.personId) : "Someone"} said yes`;
@@ -172,8 +189,14 @@ export default function NetworkPage() {
       </header>
 
       <div className="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="relative">
-          <Graph state={state} request={request} focus={focus} onFocus={toggleFocus} />
+        <div className="relative flex flex-col">
+          <div className="relative">
+            <div className={`transition-opacity duration-300 ${searching ? "opacity-0" : "opacity-100"}`} inert={searching}>
+              <Graph state={state} request={request} focus={focus} onFocus={toggleFocus} />
+            </div>
+            {searching && <SearchWeb key={request.id} people={state.people} candidates={request.candidates} rest={state.people.map(place)} onDone={finishSearch} />}
+          </div>
+          {searching && <button type="button" onClick={finishSearch} className="press absolute right-0 bottom-0 rounded-full border-2 border-[var(--n-line)] bg-[var(--n-card)] px-4 py-2 text-sm font-bold">Skip (Esc)</button>}
           <ul className="pointer-events-none absolute bottom-0 left-0 rounded-2xl border border-[var(--n-line)] bg-[var(--n-card)] px-3 py-2 text-sm font-bold">
             {(["asked", "accepted", "declined"] as const).map((s) => (
               <li key={s} className="flex items-center gap-2">
@@ -184,20 +207,35 @@ export default function NetworkPage() {
           </ul>
         </div>
         <aside className="flex flex-col gap-3 overflow-y-auto lg:max-h-[calc(100vh-150px)]">
-          <h2 className="text-xl font-extrabold">Why each person</h2>
-          {!request && <p className="text-[var(--n-grey)]">Reasons appear as soon as Gerald asks.</p>}
-          {request?.candidates.map((c, i) => {
-            const invite = request.invites.find((x) => x.personId === c.personId);
-            return (
-              <button type="button" onClick={() => toggleFocus(c.personId)} aria-pressed={focus === c.personId} key={`${request.id}-${c.personId}`} className={`rise press shrink-0 rounded-2xl border-2 bg-[var(--n-card)] px-4 py-2 text-left ${focus === c.personId ? "border-[var(--n-blue)]" : "border-[var(--n-line)]"}`} style={{ animationDelay: `${i * 0.06}s` }}>
-                <p className="flex justify-between gap-2 font-bold">
-                  <span>{name(c.personId)}</span>
-                  <span style={{ color: invite ? LOOK[invite.status].colour : GREY }}>{invite ? LOOK[invite.status].word : c.eligible ? "Waiting" : "Ruled out"}</span>
-                </p>
-                <p className="text-sm text-[var(--n-grey)]">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</p>
-              </button>
-            );
-          })}
+          {!request && <><h2 className="text-xl font-extrabold">Why each person</h2><p className="text-[var(--n-grey)]">Reasons appear as soon as Gerald asks.</p></>}
+          {searching && (
+            <>
+              <h2 className="text-xl font-extrabold">Looking across {state.people.length} people</h2>
+              <p className="text-[var(--n-grey)]">Checking who is able to help with this.</p>
+              {state.people.map((p, i) => <div key={p.id} className="seek h-[58px] shrink-0 rounded-2xl bg-[var(--n-card)]" style={{ animationDelay: `${i * 0.09}s` }} />)}
+            </>
+          )}
+          {request && !searching && (
+            [["Who can help", options], ["Ruled out", ruledOut]] as const
+          ).map(([title, list]) => list.length > 0 && (
+            <section key={`${request.id}-${title}`} className="flex flex-col gap-2">
+              <h2 className="flex items-baseline justify-between text-xl font-extrabold">{title}<span className="text-sm text-[var(--n-grey)]">{list.length} of {request.candidates.length}</span></h2>
+              {list.map((c, i) => {
+                const invite = request.invites.find((x) => x.personId === c.personId);
+                const person = state.people.find((p) => p.id === c.personId);
+                return (
+                  <button type="button" key={c.personId} onClick={() => toggleFocus(c.personId)} aria-pressed={focus === c.personId} className={`rise press shrink-0 rounded-2xl border-2 bg-[var(--n-card)] px-4 py-2 text-left ${focus === c.personId ? "border-[var(--n-blue)]" : "border-[var(--n-line)]"} ${c.eligible ? "" : "opacity-75"}`} style={{ animationDelay: `${(c.eligible ? i : i + options.length) * 0.07}s` }}>
+                    <span className="flex justify-between gap-2 font-bold">
+                      <span>{name(c.personId)}</span>
+                      <span style={{ color: invite ? LOOK[invite.status].colour : GREY }}>{invite ? LOOK[invite.status].word : c.eligible ? "Next in line" : "Ruled out"}</span>
+                    </span>
+                    {person && <span className="block text-sm">{person.relationship} · {person.km} km</span>}
+                    <span className="block text-sm text-[var(--n-grey)]">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</span>
+                  </button>
+                );
+              })}
+            </section>
+          ))}
           {gaps.map((g) => <p key={g} className="rounded-2xl border-[3px] border-[var(--n-orange)] bg-[var(--n-card)] p-3 font-bold text-[var(--n-orange)]">{g}</p>)}
           {request?.thankYou && <p className="rise rounded-2xl bg-[var(--n-core)] p-4 text-lg font-bold text-white">💛 “{request.thankYou}”</p>}
           {state.log.length > 0 && (

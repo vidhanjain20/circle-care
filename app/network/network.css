@@ -22,6 +22,9 @@
 .net .node { transition: opacity 0.5s var(--ease); }
 .net .rise { animation: rise 0.45s var(--ease) both; }
 
+.net .seek { animation: seek 0.9s ease-in-out infinite alternate; }
+@keyframes seek { from { opacity: 0.35; } to { opacity: 0.85; } }
+.net .web { animation: fade 0.25s ease both; }
 @keyframes ripple { 0% { transform: scale(0.12); opacity: 0.55; } 100% { transform: scale(1); opacity: 0; } }
 @keyframes grow { from { transform: scale(0.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes march { to { stroke-dashoffset: -26; } }
@@ -32,6 +35,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .net .ripple, .net .burst, .net .halo, .net .signal { display: none; }
-  .net .march, .net .pop { animation: none; }
+  .net .march, .net .pop, .net .seek { animation: none; }
   .net .grow, .net .rise { animation: fade 0.2s ease both; }
 }
