@@ -19,6 +19,18 @@
 | 1:30 | "Circle also notices quiet. Sam hasn't checked on Gerald for six days. And it shows the family the gap: only two people can visit Gerald today." |
 | 1:45 | "Later, and only if Gerald opts in, sensing could help. Not built, not today. Ask once. Someone you trust says yes." |
 
+## What you can say right now (checked 14:05)
+
+Use this version for any piece that is not merged by the 15:00 freeze.
+
+| If this is missing | Do and say instead |
+|---|---|
+| Real matching (`lib/match.ts`) | Ask for **a chat**, not milk (Priya must not appear as a milk runner). Do not say "ruled out because she's too far" or "fixed, testable rule". Say: "These are the people he knows, and who is being asked." |
+| Volunteer screen (`/v`) | The judge says "yes" aloud; a teammate runs `node scripts/answer.mjs nikki yes`. Say: "My teammate is answering for Nikki." Never imply the judge's phone did it. |
+| Family screen, circle gaps, quiet prompt | Stop after the thank-you or the chat request, then go to the closing line. |
+
+About the search animation: it replays who was considered. The decision is already made, so do not call it live matching or AI searching. Portraits are illustrations of fictional people.
+
 ## Why it matters
 
 Help and company depend on someone remembering to ask, or one relative organising everyone. Age UK estimates 1.2 million older people will be lonely this festive season ([reported 4 Dec 2026](https://socialcare.today/2026/12/04/880000-older-people-wont-speak-to-anyone-on-christmas-day/)).

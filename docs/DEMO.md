@@ -11,7 +11,15 @@ Spoken lines are in [pitch.md](pitch.md).
 | Phone 2 | `/v/sam` | A teammate |
 | Spare tab | `/family` | Ready if asked |
 
-Suggested roles (change as you like): one presenter narrates, one plays Gerald at the laptop, one plays Sam and hands the judge Phone 1.
+Proposed roles (confirm with the team):
+
+| Person | Role in the demo |
+|---|---|
+| Veer | Presenter: speaks the script, runs reset |
+| Mo | Plays Gerald on `/elder` |
+| Shelly | Hands the judge Phone 1, shows `/family` |
+| Maron | Plays Sam on Phone 2 |
+| Fifth teammate | Backup video, and `node scripts/answer.mjs` if a phone fails |
 
 ## Run of show
 
