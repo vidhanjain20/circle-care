@@ -18,6 +18,8 @@ type Node = { id: string; kind: Kind; label: string; x: number; y: number; vx: n
 type Link = { a: string; b: string; length: number; strength: number };
 type Props = { state: State; request?: HelpRequest; searching: boolean; focus: string | null; onFocus: (id: string) => void; onSearchDone: () => void };
 
+const ROOM: Record<Kind, number> = { elder: 95, person: 68, hub: 42, fact: 40 };
+
 const HUBS = [
   { id: "hub1", label: "Family", angle: -1.57 },
   { id: "hub2", label: "Friends and neighbours", angle: 0.5 },
@@ -94,11 +96,14 @@ export default function Circle(props: Props) {
       const { request, searching } = live.current;
       const list = [...nodes.values()];
       const storm = searching ? Math.max(0, 1 - t / 1.7) : 0;
-      const force = new Map(list.map((n) => [n.id, { x: -n.x * 0.0022, y: -n.y * 0.0034 }]));
+      const force = new Map(list.map((n) => [n.id, { x: -n.x * 0.0014, y: -n.y * 0.0036 }]));
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const a = list[i], b = list[j];
         const dx = a.x - b.x || 0.5, dy = a.y - b.y || 0.5, d2 = Math.max(dx * dx + dy * dy, 400), d = Math.sqrt(d2);
-        const push = (a.kind === "fact" || b.kind === "fact" ? 5200 : 9000) * (1 + storm * 1.8) / d2;
+        // Bigger nodes push harder, and anything overlapping is shoved apart.
+        const charge = (a.kind === "elder" || b.kind === "elder" ? 2.1 : 1) * (a.kind === "fact" || b.kind === "fact" ? 7000 : 12500);
+        const overlap = Math.max(0, ROOM[a.kind] + ROOM[b.kind] - d) * 0.06;
+        const push = (charge * (1 + storm * 1.8)) / d2 + overlap;
         force.get(a.id)!.x += (dx / d) * push; force.get(a.id)!.y += (dy / d) * push;
         force.get(b.id)!.x -= (dx / d) * push; force.get(b.id)!.y -= (dy / d) * push;
       }
@@ -146,10 +151,10 @@ export default function Circle(props: Props) {
       if (el.width !== Math.round(box.width * ratio) || el.height !== Math.round(box.height * ratio)) { el.width = Math.round(box.width * ratio); el.height = Math.round(box.height * ratio); }
       if (!manual) { // keep the whole graph in view, easing as it changes shape
         const xs = [...nodes.values()].map((n) => n.x), ys = [...nodes.values()].map((n) => n.y);
-        const zoom = Math.min(1.35, (box.width - 150) / (Math.max(...xs) - Math.min(...xs)), (box.height - 120) / (Math.max(...ys) - Math.min(...ys)));
+        const zoom = Math.min(1.35, (box.width - 190) / (Math.max(...xs) - Math.min(...xs)), (box.height - 170) / (Math.max(...ys) - Math.min(...ys)));
         const ease = still ? 1 : 0.07;
         camera.x += ((Math.max(...xs) + Math.min(...xs)) / 2 - camera.x) * ease;
-        camera.y += ((Math.max(...ys) + Math.min(...ys)) / 2 + 8 - camera.y) * ease;
+        camera.y += ((Math.max(...ys) + Math.min(...ys)) / 2 + 12 - camera.y) * ease;
         camera.zoom += (zoom - camera.zoom) * ease;
       }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
