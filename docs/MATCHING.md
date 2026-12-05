@@ -18,7 +18,7 @@ Manual request or consented check-in → AI interprets need → mandatory eligib
 | Distance irrelevant for remote calls | `call` has no distance limit |
 | Collect feedback; use history | Thank-you; `lastAskedAt` and `lastContactAt` |
 | Synthetic profiles, simulated notifications | Fictional seed data, in-app invites |
-| No emergency response, no camera monitoring | "Call 999" rule; camera is a future slide only |
+| No emergency response, no camera monitoring | Circle is not an emergency service; camera is a future slide only |
 
 ## Differences: team decides
 

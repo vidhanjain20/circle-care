@@ -25,8 +25,8 @@ npm run dev                     # http://localhost:3000
 | Piece | State | Owner now |
 |---|---|---|
 | App scaffold, types, seed data, store | Done | Teammate 5 |
-| All API routes, 999 check, daily limit, 60 s widening | Done | Teammate 5 |
-| `lib/cascade.ts`, `lib/safety.ts` | **Starter**: runs, needs tests | Maron, Veer |
+| All API routes, daily limit, 60 s widening | Done | Teammate 5 |
+| `lib/cascade.ts` | **Starter**: runs, needs tests | Maron |
 | `lib/match.ts`, `lib/checkin.ts`, `lib/parse.ts` | **Stub**: placeholder answers | Maron, Veer |
 | `/elder`, `/v/[id]`, `/family`, `/network` | **Empty pages** | Mo, Shelly, Teammate 5 |
 
@@ -38,7 +38,7 @@ Until Maron's rules land, everyone available is "eligible" with score 0, so Priy
 |---|---|---|---|
 | **Teammate 5** | `/network`, help clock, API, integration | `lib/types.ts`, `lib/seed.ts`, `lib/store.ts`, `lib/address.ts`, `app/api/**`, `app/network/**` | Graph follows state changes |
 | **Maron** | Matching rules, scoring, cascade, circle gaps, contact rotation, tests | `lib/match.ts`, `lib/cascade.ts`, `lib/checkin.ts`, tests | Required matching tests pass |
-| **Veer** | AI parsing, personalised asks, 999 rule, pitch and demo script | `lib/parse.ts`, `lib/safety.ts`, `docs/pitch.md` | Free text becomes a safe, structured request |
+| **Veer** | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `docs/pitch.md` | Free text becomes a safe, structured request |
 | **Mo** | Older person's screen, voice, check-in, thank-you | `app/elder/**`, `lib/voice.ts` | Gerald can ask, confirm, hear the answer and say thanks |
 | **Shelly** | Volunteer and family screens, "say hello", signup if time | `app/v/**`, `app/family/**` | Accept, decline, done work on a phone |
 

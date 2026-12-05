@@ -1,7 +1,6 @@
 import { nextWave, waveExpired, WAVE_TIMEOUT_MS } from "@/lib/cascade";
 import { rank } from "@/lib/match";
 import { draftInvite, parseRequest } from "@/lib/parse";
-import { isEmergency } from "@/lib/safety";
 import { getState } from "@/lib/store";
 import type { HelpRequest, State } from "@/lib/types";
 
@@ -65,7 +64,6 @@ export async function expireWaves() {
 
 export async function createRequest(text: unknown) {
   if (typeof text !== "string" || !text.trim() || text.length > 500) return error("text is required (max 500 characters)", 400);
-  if (isEmergency(text)) return Response.json({ emergency: true });
   const state = getState();
   if (overLimit(state)) return error("Daily limit of 5 requests reached", 429);
 

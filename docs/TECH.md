@@ -6,10 +6,9 @@ Types, function signatures, API and matching rules are defined in [PRD.md](../PR
 
 ```
 /elder ──POST text──> /api/requests
-                        1. isEmergency(text)  → yes: { emergency: true }, stop
-                        2. parseRequest(text) → structured request
-                        3. rank(people, kind, now)
-                        4. nextWave: top 3, draftInvite() for each
+                        1. parseRequest(text) → structured request
+                        2. rank(people, kind, now)
+                        3. nextWave: top 3, draftInvite() for each
                                    │
                              store on globalThis
                                    │  GET /api/state every 1 s (also widens after 60 s)

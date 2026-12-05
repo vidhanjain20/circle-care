@@ -93,11 +93,10 @@ So a daughter in Manchester is not asked to fetch milk, but is first choice for 
 
 **Cascade:** ask the top 3. First yes wins and the others see "Covered". If all of the latest wave decline, or 60 s pass (demo value, `WAVE_TIMEOUT_MS`), ask the next 3. People from earlier waves can still accept. Wave N times out N × 60 s after the request. If nobody is left, alert the family coordinator.
 
-**Required tests:** distant family excluded from errands but included for calls; unchecked T3 excluded from visits; second accept rejected; decline of all three starts a new wave; urgent text creates no request (Veer tests `isEmergency`; the API calls it before parsing).
+**Required tests:** distant family excluded from errands but included for calls; unchecked T3 excluded from visits; second accept rejected; decline of all three starts a new wave.
 
 ## 5. Safety rules
 - Wellbeing, not diagnosis. No health inference or loneliness score.
-- Text suggesting an emergency (fall, chest pain, can't breathe, bleeding, stroke) shows **"Call 999"** and skips matching. This is a keyword rule that runs before the AI, and it will not catch everything; say so.
 - The older person approves who is in their circle.
 - Exact address is shown only to the person who accepted. It lives in `lib/address.ts` (fictional), outside `State`, and is returned only by a "yes" response. With no login, this shows the idea; it is not real access control.
 - Skills and checks are fictional demo data and labelled so.
@@ -143,7 +142,6 @@ rank(people: Person[], kind: Kind, now: number): Candidate[]   // lib/match.ts
 circleGaps(people: Person[]): string[]                         // lib/match.ts
 daysSinceContact(people: Person[], now: number): number        // lib/checkin.ts
 parseRequest(text: string): Promise<Parsed>                    // lib/parse.ts
-isEmergency(text: string): boolean                             // lib/safety.ts
 draftInvite(parsed: Parsed, person: Person): Promise<string>   // lib/parse.ts
 nextWave(request: HelpRequest, now: number): string[]          // lib/cascade.ts, [] = nobody left
 respond(request: HelpRequest, personId: string, answer: "yes" | "no", now: number): { ok: boolean; request: HelpRequest } // lib/cascade.ts
@@ -154,7 +152,7 @@ waveExpired(request: HelpRequest, now: number, timeoutMs: number): boolean // li
 | Call | Body | Returns |
 |---|---|---|
 | `GET /api/state` | | `State`; also expires old waves |
-| `POST /api/requests` | `{ text }` | request (201), `{ emergency: true }`, `{ needsClarification }`, or 429 `{ error }` |
+| `POST /api/requests` | `{ text }` | request (201), `{ needsClarification }`, or 429 `{ error }` |
 | `POST /api/requests/:id/respond` | `{ personId, answer: "yes" \| "no" }` | `{ request }`, plus `address` on yes; 409 if already covered |
 | `POST /api/requests/:id/complete` | `{ personId }` | `{ request }`; accepter only |
 | `POST /api/requests/:id/thanks` | `{ text }` | `{ request }`; after done |
@@ -181,7 +179,7 @@ Expected with the real rules: milk asks Nikki (89.5), Sam (75), Lee (52.5). A ch
 | Owner | Builds | Files | Done when |
 |---|---|---|---|
 | **Maron** · Matching | Rules, scoring, cascade, circle gaps, contact rotation, tests | `lib/match.ts`, `lib/cascade.ts`, `lib/checkin.ts`, tests | Section 4 tests pass |
-| **Veer** · Request flow (brain) | AI parsing, personalised asks, 999 rule, pitch and demo script | `lib/parse.ts`, `lib/safety.ts`, `docs/pitch.md` | Free text becomes a safe, structured request |
+| **Veer** · Request flow (brain) | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `docs/pitch.md` | Free text becomes a structured request |
 | **Mo** · Request flow (screen) | `/elder`, voice in and out, check-in buttons, thank-you | `app/elder/**`, `lib/voice.ts` | Gerald can ask, confirm, hear the answer and say thanks |
 | **Shelly** · Volunteer and family | `/v/[id]`, "say hello" prompt, `/family`, signup form if time | `app/v/**`, `app/family/**` | Accept, decline, done work on a phone |
 | **Teammate 5** (name: ___) · Repo and network | Scaffold, types, seed, store, API, `/network`, help clock, integration | `lib/types.ts`, `lib/seed.ts`, `lib/store.ts`, `lib/address.ts`, `app/api/**`, `app/network/**` | Graph follows state changes |
@@ -236,7 +234,7 @@ The room may be noisy: use a close microphone and switch to typing after one fai
 > Read PRD.md. I am Maron and own Matching. Plan, then build only my files: the rules and scoring in section 4, the cascade, circleGaps and daysSinceContact. Write the required tests first and show me them passing.
 
 **Veer**
-> Read PRD.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts and lib/safety.ts, with a keyword fallback and tests for the 999 rule. Then tighten docs/pitch.md.
+> Read PRD.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts, with a keyword fallback and tests. Then tighten docs/pitch.md.
 
 **Mo**
 > Read PRD.md. I am Mo and own the older person's screen. Plan, then build only app/elder and lib/voice.ts: large buttons, voice with a confirm step, typing fallback, spoken replies, check-in and thank-you.

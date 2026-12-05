@@ -34,7 +34,7 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 
 ## How it works, in 20 seconds
 
-"Claude turns what Gerald says into a structured request. Who gets asked is **not** decided by AI: it is a fixed, testable rule on trust, distance, availability and fairness, so we can show the reason for every person. A keyword safety check runs before the AI."
+"Claude turns what Gerald says into a structured request. Who gets asked is **not** decided by AI: it is a fixed, testable rule on trust, distance, availability and fairness, so we can show the reason for every person."
 
 ## Why a startup (ideas, not results)
 
@@ -49,7 +49,7 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 | Who else does this? | Hoplr and Age UK Good Neighbours. NHS Volunteer Responders ran a national version until May 2025. Our angle is the person's own circle, explained matching and widening. |
 | How do you measure impact? | In a pilot: time to first yes, share of requests filled, days between contacts. We have no results yet. |
 | Is that response time real? | No. The clock is a demo measurement. |
-| What if it's an emergency? | A keyword rule shows "Call 999" and skips matching. It will not catch everything, and Circle is not an emergency service. |
+| What if it's an emergency? | Circle is not an emergency service and does not detect emergencies. That is outside this prototype. |
 | What if the AI gets it wrong? | He confirms the words before sending, output is checked against a schema, and there is a keyword fallback. |
 | What if nobody answers? | When a whole wave declines or a minute passes, the next three are asked; if nobody is left, the family coordinator is alerted. |
 | Privacy? | The older person approves their circle. Exact address only goes to whoever accepts. This demo has no login and uses fictional data. |
