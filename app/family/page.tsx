@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- small local illustrations */
 // BACKUP family screen, written while Shelly's version was pending.
 import { useState } from "react";
-import { daysSinceContact } from "@/lib/checkin";
+import { plainGap, wholeDays } from "@/lib/explain";
 import { circleGaps } from "@/lib/match";
 import type { HelpRequest } from "@/lib/types";
 import { BUTTON, CARD, useCircle } from "../v/useCircle";
@@ -20,7 +20,7 @@ export default function FamilyPage() {
     : state.log.some((l) => l.includes(r.id)) ? "Everyone has been asked: please call Dad"
     : "Finding someone";
   const latest = state.requests[state.requests.length - 1];
-  const gaps = circleGaps(state.people);
+  const gaps = circleGaps(state.people).map(plainGap);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 p-5">
@@ -48,12 +48,12 @@ export default function FamilyPage() {
         <h2 className="mb-2 text-xl font-extrabold">Last contact</h2>
         <ul className="flex flex-col gap-2">
           {state.people.filter((p) => p.lastContactAt !== undefined).map((p) => {
-            const days = daysSinceContact([p], now);
+            const days = wholeDays([p], now);
             return (
               <li key={p.id} className="flex items-center gap-3">
                 <img src={`/avatars/${p.id}.svg`} alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
                 <span className="flex-1 font-bold">{p.name}</span>
-                <span className="text-muted">{days === 0 ? "today" : `${days} days ago`}</span>
+                <span className="text-muted">{days === null ? "no record" : days === 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`}</span>
               </li>
             );
           })}

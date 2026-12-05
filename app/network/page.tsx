@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- small local illustrations */
 import { useEffect, useState } from "react";
+import { plainGap, plainReasons } from "@/lib/explain";
 import { circleGaps } from "@/lib/match";
 import type { State } from "@/lib/types";
 import Circle, { LOOK } from "./Circle";
@@ -72,7 +73,7 @@ export default function NetworkPage() {
     : request.status === "unfilled" ? "Nobody yet: alert the family"
     : request.status === "done" ? "Done ✓"
     : `${yes ? name(yes.personId) : "Someone"} said yes`;
-  const gaps = circleGaps(state.people);
+  const gaps = circleGaps(state.people).map(plainGap);
 
   return (
     <main className="net flex min-h-screen flex-col gap-3 px-8 py-5">
@@ -124,7 +125,7 @@ export default function NetworkPage() {
                         <span className="text-sm" style={{ color: invite ? LOOK[invite.status].colour : "#595959" }}>{invite ? LOOK[invite.status].word : c.eligible ? (request.status === "matching" ? "Next in line" : "Not needed") : ""}</span>
                       </span>
                       {person && !c.eligible && <span className="block text-sm">{person.relationship} · {person.km} km</span>}
-                      <span className="block text-sm text-muted">{c.reasons.join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</span>
+                      <span className="block text-sm text-muted">{(person ? plainReasons(c, person, request.kind) : c.reasons).join(" · ")}{c.score > 0 && ` · score ${Math.round(c.score)}`}</span>
                     </span>
                   </button>
                 );

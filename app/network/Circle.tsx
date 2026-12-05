@@ -2,6 +2,7 @@
 // Gerald's circle as a live force-directed graph, in the spirit of Obsidian's graph view.
 // People, groups and facts are all real fields from the demo data; nothing is invented.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { plainReasons } from "@/lib/explain";
 import type { HelpRequest, Invite, State } from "@/lib/types";
 
 export const SEARCH_MS = 4800;
@@ -235,7 +236,7 @@ export default function Circle(props: Props) {
         ctx.restore(); ctx.filter = "none";
         label(n.label, p.x, p.y + r + 22 * Math.max(z, 0.8), Math.max(13, (n.kind === "elder" ? 19 : 18) * z), 800, "#1a1a1a", Math.max(n.glow, 0.25));
         if (n.kind === "person" && request && done) {
-          const word = out ? candidate.reasons[0] : look ? look.word : searching ? "Can help" : request.status === "matching" ? "Next in line" : "Not needed";
+          const word = out ? plainReasons(candidate, state.people.find((p) => p.id === n.id)!, request.kind)[0] : look ? look.word : searching ? "Can help" : request.status === "matching" ? "Next in line" : "Not needed";
           label(word.length > 30 ? `${word.slice(0, 29)}…` : word, p.x, p.y + r + 39 * Math.max(z, 0.8), Math.max(11, 13 * z), 700, out ? "#595959" : look?.colour ?? "#0b3d91", Math.max(n.glow, 0.25));
           const place = order.indexOf(n.id);
           if (searching && t > 3.8 && place >= 0) {

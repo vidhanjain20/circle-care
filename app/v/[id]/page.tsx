@@ -3,7 +3,7 @@
 // BACKUP volunteer screen, written while Shelly's version was pending.
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { daysSinceContact, QUIET_DAYS } from "@/lib/checkin";
+import { plainReasons, QUIET_DAYS, wholeDays } from "@/lib/explain";
 import type { HelpRequest, Kind } from "@/lib/types";
 import { BUTTON, CARD, useCircle } from "../useCircle";
 import "../rise.css";
@@ -32,9 +32,10 @@ export default function VolunteerPage() {
   const request = mine.find((r) => r.status === "accepted" && status(r) === "accepted") ?? mine[mine.length - 1];
   const invite = request?.invites.find((i) => i.personId === id);
   const [words, ...notes] = invite?.message.split("\n\n") ?? [];
-  const why = request?.candidates.find((c) => c.personId === id)?.reasons.join(", ");
+  const mineAsCandidate = request?.candidates.find((c) => c.personId === id);
+  const why = request && mineAsCandidate && plainReasons(mineAsCandidate, me, request.kind).join(", ");
   const elder = me.relationship === "daughter" ? "Dad" : state.elder.name;
-  const quiet = daysSinceContact([me], now);
+  const quiet = wholeDays([me], now);
   const address = request ? addresses[request.id] ?? (typeof window === "undefined" ? "" : sessionStorage.getItem(`address:${request.id}`) ?? "") : "";
 
   async function post(path: string, body: object) {
@@ -106,7 +107,7 @@ export default function VolunteerPage() {
         {invite?.status === "expired" && <h1 className="text-3xl font-extrabold tracking-tight">This request has closed.</h1>}
       </div>
 
-      {quiet >= QUIET_DAYS && (
+      {quiet !== null && quiet >= QUIET_DAYS && (
         <section className={`${CARD} flex flex-col gap-3`}>
           <p className="text-lg font-bold">{quiet} days since you checked on {elder}. Say hello?</p>
           <button type="button" disabled={busy} onClick={() => post("/api/contact", { personId: id })} className={`${BUTTON} border-brand bg-white text-brand`}>I&apos;ve said hello</button>

@@ -60,9 +60,9 @@ describe("cascade", () => {
 describe("quiet circle", () => {
   it("counts days since contact", () => {
     expect(daysSinceContact(people().filter((p) => p.id === "sam"), NOW)).toBe(6);
-    expect(daysSinceContact([], NOW)).toBe(0);
+    expect(daysSinceContact([], NOW)).toBeNaN();
   });
   it("reports the visiting gap", () => {
-    expect(circleGaps(people())).toEqual(["Only 2 people can visit Gerald today. Invite one more."]);
+    expect(circleGaps(people())).toEqual(["Only 2 people can visit Gerald today. Invite 1 more."]);
   });
 });

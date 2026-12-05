@@ -1,43 +1,29 @@
-// BACKUP implementation of PRD.md section 4, written while Maron's version was pending.
-// Maron: replace freely. Deterministic rules only, no AI.
-import type { Candidate, Kind, Person, Tier } from "./types";
+import type { Candidate, Kind, Person } from "./types";
 
-const TRUST: Record<Tier, number> = { 1: 40, 2: 30, 3: 15 };
-// Maximum distance in km for tiers 1, 2 and 3. Calls have no limit.
-const MAX_KM: Record<Exclude<Kind, "call">, Record<Tier, number>> = {
-  errand: { 1: 25, 2: 5, 3: 2 },
-  visit: { 1: 25, 2: 5, 3: 2 },
-  health_support: { 1: 25, 2: 5, 3: 5 },
-};
-const HOUR = 60 * 60 * 1000;
-
-function blocker(p: Person, kind: Kind): string | null {
-  if (kind === "visit" && p.tier === 3 && !p.dbsChecked) return "Not checked for home visits";
-  if (kind === "health_support" && p.tier !== 1 && !p.verifiedProfessional) return "Needs family or a professional";
-  if (kind !== "call" && p.km > MAX_KM[kind][p.tier]) return `Too far: ${p.km} km`;
-  if (!p.available) return "Not available today";
-  return null;
-}
+const LIMITS = { 1: 25, 2: 5, 3: 2 };
 
 export function rank(people: Person[], kind: Kind, now: number): Candidate[] {
-  return people
-    .map((p) => {
-      const why = blocker(p, kind);
-      if (why) return { personId: p.id, eligible: false, score: 0, reasons: [why] };
-      const proximity = kind === "call" ? 25 : 25 * (1 - p.km / MAX_KM[kind][p.tier]);
-      const hours = p.lastAskedAt === undefined ? 72 : Math.min(Math.max(0, now - p.lastAskedAt) / HOUR, 72);
-      const score = Math.round((TRUST[p.tier] + proximity + 20 + (15 * hours) / 72) * 10) / 10;
-      const near = kind === "call" ? "can phone from anywhere" : `${p.km} km away`;
-      const asked = hours >= 24 ? "not asked lately" : "asked recently";
-      const badge = p.verifiedProfessional ? ", verified professional (demo)" : "";
-      return { personId: p.id, eligible: true, score, reasons: [`${p.relationship[0].toUpperCase()}${p.relationship.slice(1)}${badge}`, near, "free now", asked] };
-    })
-    .sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.score - a.score);
+  return people.map((p): Candidate => {
+    const reasons: string[] = [];
+    const maxKm = kind === "health_support" && p.tier === 3 ? 5 : LIMITS[p.tier];
+    if (!p.available) reasons.push("Not available today");
+    if (kind !== "call") {
+      if (!Number.isFinite(p.km) || p.km < 0) reasons.push("Distance needs clarification");
+      else if (p.km > maxKm) reasons.push(`Too far for this task (limit ${maxKm} km)`);
+    }
+    if (kind === "visit" && p.tier === 3 && !p.dbsChecked) reasons.push("Not checked for home visits");
+    if (kind === "health_support" && p.tier !== 1 && !p.verifiedProfessional) reasons.push("Self-device support requires family or a verified professional");
+    if (reasons.length) return { personId: p.id, eligible: false, score: 0, reasons };
+    const elapsed = p.lastAskedAt === undefined ? 72 : Number.isFinite(p.lastAskedAt) ? Math.max(0, (now - p.lastAskedAt) / 3_600_000) : 0;
+    const fairness = 15 * Math.min(elapsed, 72) / 72;
+    const proximity = kind === "call" ? 25 : 25 * (1 - p.km / maxKm);
+    const trust = { 1: 40, 2: 30, 3: 15 }[p.tier];
+    return { personId: p.id, eligible: true, score: trust + proximity + 20 + fairness,
+      reasons: [`Tier ${p.tier} trust: ${trust}`, kind === "call" ? "Remote call; no distance limit" : `Within ${maxKm} km: ${proximity.toFixed(1)} proximity points`, "Available today", elapsed >= 72 ? "Not asked recently: full rotation contribution" : "Asked recently: reduced rotation contribution"] };
+  }).sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.score - a.score || a.personId.localeCompare(b.personId));
 }
 
 export function circleGaps(people: Person[]): string[] {
-  const visitors = rank(people, "visit", Date.now()).filter((c) => c.eligible).length;
-  if (visitors >= 3) return [];
-  if (visitors === 0) return ["Nobody can visit Gerald today. Invite someone."];
-  return [`Only ${visitors} ${visitors === 1 ? "person" : "people"} can visit Gerald today. Invite one more.`];
+  const count = rank(people, "visit", 0).filter(p => p.eligible).length;
+  return count < 3 ? [`Only ${count} ${count === 1 ? "person" : "people"} can visit Gerald today. Invite ${3 - count} more.`] : [];
 }

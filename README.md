@@ -20,7 +20,7 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## Status on `veer/backup-screens` (14:15)
+## Status on `veer/backup-screens` (14:25)
 
 Backups for pieces that had not been pushed. **Owners: replace them with your own work whenever it is ready.**
 
@@ -28,7 +28,8 @@ Backups for pieces that had not been pushed. **Owners: replace them with your ow
 |---|---|---|
 | API, request parsing, helper messages, health notes | Done, tested | Teammate 5, Veer |
 | `/elder` and voice | Built; microphone and speech untested | Mo |
-| `lib/match.ts`, `lib/checkin.ts` and tests | **Backup** following PRD section 4 | Maron |
+| Matching, cascade, check-ins | Maron's work, tested. Screens put its reasons into plain words (`lib/explain.ts`) | Maron |
+| `lib/recommendations/` (V2) | Separate prototype with tests. **Not connected to the app** | Maron |
 | `/v/[id]`, `/family` | **Backup** screens | Shelly |
 | `/network` | Built | Veer |
 | Phones and tunnel | Not tested | Team |
