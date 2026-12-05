@@ -37,8 +37,6 @@ async function parseResp(res: Response): Promise<Resp> {
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status === 429)
     return { kind: "outcome", msg: "You've asked 5 times today. Please ring Priya if you need more help." };
-  if (body.emergency)
-    return { kind: "outcome", msg: "Sorry, I couldn't send that. Please try different words, or ring someone directly." };
   if (typeof body.needsClarification === "string") return { kind: "clarify", question: body.needsClarification };
   if (res.ok && typeof body.id === "string") return { kind: "request", id: body.id };
   return { kind: "outcome", msg: "Something went wrong. Please try again." };
