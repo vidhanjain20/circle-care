@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circle mock-ups</title>
+<style>
+:root{--bg:#fffbf5;--ink:#1a1a1a;--blue:#0b3d91;--green:#146c2e;--orange:#9a4a00;--muted:#595959;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+body{background:#ece6dc;color:var(--ink);font:16px/1.4 system-ui,-apple-system,sans-serif;padding:24px}
+h1{font-size:30px;letter-spacing:-.02em}.sub{color:var(--muted);margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:22px}
+figure{width:320px}figcaption{margin-top:8px;font-size:14px;color:var(--muted)}figcaption b{color:var(--ink)}
+.phone{height:640px;background:var(--bg);border:9px solid #111;border-radius:44px;padding:22px 18px;display:flex;flex-direction:column;gap:14px;overflow:hidden;position:relative}
+h2{font-size:30px;line-height:1.08;letter-spacing:-.025em}
+.eyebrow{font-size:13px;font-weight:700;color:var(--muted)}
+.card{background:#fff;border-radius:22px;padding:16px;box-shadow:0 1px 2px #0001,0 10px 30px #0000000f;animation:rise .6s var(--ease) both}
+.btn{border:3px solid var(--ink);border-radius:18px;min-height:64px;font:800 20px system-ui;background:#fff;color:var(--ink);width:100%;transition:transform .1s ease-out;cursor:pointer}
+.btn:active{transform:scale(.97)}.yes{background:var(--green);border-color:var(--green);color:#fff;min-height:84px;font-size:24px}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:24px;flex:none}
+.flex{display:flex;gap:12px;align-items:center}.push{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.orb{height:250px;position:relative;display:grid;place-items:center;flex:none}
+.orb i{position:absolute;width:240px;height:240px;border-radius:50%;border:3px solid var(--blue);animation:ripple 2.4s var(--ease) infinite;opacity:0}
+.orb i:nth-child(2){animation-delay:.8s}.orb i:nth-child(3){animation-delay:1.6s}
+.me{width:96px;height:96px;font-size:36px;box-shadow:0 0 60px #0b3d9166}
+.pill{display:inline-block;border:2px solid currentColor;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.note{background:#fff3c4;font-size:14px}
+.big{background:var(--green);color:#fff;border-radius:28px;padding:26px 18px;text-align:center;animation:rise .6s var(--ease) both}
+.big b{font-size:54px;display:block;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.heart{font-size:70px;text-align:center;animation:rise .9s var(--ease) .2s both}
+.bar{height:10px;border-radius:9px;background:#0001;overflow:hidden}.bar span{display:block;height:100%;background:var(--orange);width:50%}
+@keyframes ripple{0%{transform:scale(.35);opacity:.7}100%{transform:scale(1.15);opacity:0}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.orb i{display:none}}
+</style></head><body>
+<h1>Circle: mock-ups</h1>
+<p class="sub">Design targets, not built screens. All people are fictional. Reload to replay the motion. The judge screen is built for real at <code>/network</code>.</p>
+<div class="row">
+
+<figure><div class="phone">
+<p class="eyebrow">GERALD · SEARCHING (/elder, Mo)</p>
+<div class="orb"><i></i><i></i><i></i><div class="avatar me">G</div></div>
+<h2>Asking Nikki, Sam and Lee…</h2>
+<div class="card flex"><div class="avatar">N</div><div><b>Nikki</b><br><span class="eyebrow">Next door</span></div></div>
+<p>You don't need to do anything.</p>
+</div><figcaption><b>The ripple.</b> One focal point while he waits. Motion shows a real search; nothing is delayed to look busy.</figcaption></figure>
+
+<figure><div class="phone">
+<p class="eyebrow">NIKKI · THE JUDGE'S PHONE (/v/nikki, Shirley)</p>
+<h2>Gerald needs a hand</h2>
+<div class="card flex"><div class="avatar">G</div><div><b style="font-size:22px">“I'm out of milk.”</b><br><span class="eyebrow">Your neighbour · next door</span></div></div>
+<div class="card" style="animation-delay:.12s"><span class="pill" style="color:var(--blue)">Why you?</span><p style="margin-top:8px">You're close by, free now and not asked lately.</p></div>
+<div class="push"><button class="btn yes">Yes, I'll go</button><button class="btn">Not today</button></div>
+</div><figcaption><b>One thumb, one decision.</b> A huge yes at the bottom. "Why you?" shows the explained matching on the judge's own phone.</figcaption></figure>
+
+<figure><div class="phone">
+<p class="eyebrow">NIKKI · AFTER YES</p>
+<div class="big">You're the one<b>0:19</b>from ask to yes</div>
+<div class="card" style="animation-delay:.15s"><span class="pill" style="color:var(--green)">Only you can see this</span><p style="margin-top:8px"><b>Flat 4, 12 Example Street</b><br><span class="eyebrow">Fictional address</span></p></div>
+<div class="card note" style="animation-delay:.25s"><b>If a request mentions shaking</b>, the helper's health note sits here, calm and clearly separate.</div>
+<div class="push"><button class="btn yes">Mark as done</button></div>
+</div><figcaption><b>The reward moment.</b> The help clock repeats on her phone. Address appears only now.</figcaption></figure>
+
+<figure><div class="phone">
+<p class="eyebrow">GERALD · APPROVE THE HELPER (proposed, not built)</p>
+<div style="margin-top:20px;text-align:center"><div class="avatar" style="width:110px;height:110px;font-size:44px;margin:0 auto 16px">N</div><h2>Nikki can bring your milk</h2></div>
+<div class="card" style="text-align:center"><b>Your neighbour, next door</b><br><span class="eyebrow">She is waiting for your OK</span></div>
+<div class="push"><button class="btn yes">Yes, Nikki</button><button class="btn">Ask someone else</button></div>
+</div><figcaption><b>Gerald stays in charge.</b> From the team's flowchart: the offer is held until he agrees. The address would appear only after this.</figcaption></figure>
+
+<figure><div class="phone">
+<p class="eyebrow">NIKKI · THANK-YOU</p>
+<div style="margin:auto 0;display:flex;flex-direction:column;gap:18px;text-align:center"><div class="heart">💛</div><h2>“Thank you, that really helped.”</h2><p class="eyebrow">Gerald, just now</p></div>
+</div><figcaption><b>Delight, once.</b> Nothing else on screen. No confetti.</figcaption></figure>
+
+<figure><div class="phone">
+<p class="eyebrow">PRIYA · FAMILY (/family, Shirley)</p>
+<h2>Dad is looked after today</h2>
+<div class="card"><span class="pill" style="color:var(--green)">Done ✓</span><p style="margin-top:8px"><b>Milk, by Nikki</b></p></div>
+<div class="card" style="animation-delay:.12s"><b>Who can visit today</b><p>Only 2 people</p><div class="bar"><span></span></div><button class="btn" style="margin-top:12px">Invite one more</button></div>
+<div class="card" style="animation-delay:.22s"><b>Last check-in</b><p>Sam, 6 days ago</p></div>
+</div><figcaption><b>Answer first.</b> The headline says how Dad is; detail sits below. The invite button sends nothing.</figcaption></figure>
+</div></body></html>

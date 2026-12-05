@@ -29,7 +29,8 @@ npm run dev                     # http://localhost:3000
 | `/elder` screen and voice | Built; microphone and speech not yet tested on the demo laptop | Mo |
 | `lib/cascade.ts` | **Starter**: runs, needs tests | Maron |
 | `lib/match.ts`, `lib/checkin.ts` | **Stub**: placeholder answers | Maron |
-| `/v/[id]`, `/family`, `/network` | **Empty pages** | Shelly, Teammate 5 |
+| `/network` judge screen, search ripple, help clock | Built on `veer/network-effect`, not yet on main ([mock-ups](docs/mockups/index.html)) | Veer |
+| `/v/[id]`, `/family` | **Empty pages** on main | Shelly |
 
 Until Maron's rules land, everyone available is "eligible" with score 0, so Priya is asked about milk. The demo does not work as scripted until this is replaced.
 
