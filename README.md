@@ -38,7 +38,7 @@ Until Maron's rules land, everyone available is "eligible" with score 0, so Priy
 |---|---|---|---|
 | **Teammate 5** | `/network`, help clock, API, integration | `lib/types.ts`, `lib/seed.ts`, `lib/store.ts`, `lib/address.ts`, `app/api/**`, `app/network/**` | Graph follows state changes |
 | **Maron** | Matching rules, scoring, cascade, circle gaps, contact rotation, tests | `lib/match.ts`, `lib/cascade.ts`, `lib/checkin.ts`, tests | Required matching tests pass |
-| **Veer** | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `docs/pitch.md` | Free text becomes a safe, structured request |
+| **Veer** | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `lib/health.ts`, `docs/pitch.md` | Free text becomes a safe, structured request |
 | **Mo** | Older person's screen, voice, check-in, thank-you | `app/elder/**`, `lib/voice.ts` | Gerald can ask, confirm, hear the answer and say thanks |
 | **Shelly** | Volunteer and family screens, "say hello", signup if time | `app/v/**`, `app/family/**` | Accept, decline, done work on a phone |
 

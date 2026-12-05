@@ -96,7 +96,7 @@ So a daughter in Manchester is not asked to fetch milk, but is first choice for 
 **Required tests:** distant family excluded from errands but included for calls; unchecked T3 excluded from visits; second accept rejected; decline of all three starts a new wave.
 
 ## 5. Safety rules
-- Wellbeing, not diagnosis. No health inference or loneliness score.
+- Wellbeing, not diagnosis. No loneliness score. If a request mentions shaking or dizziness, the invite carries a short fixed note (`lib/health.ts`, based on NHS symptom pages) on possible general causes and when to get help. It is not AI-generated and does not say what is wrong. Everyone asked can see it.
 - The older person approves who is in their circle.
 - Exact address is shown only to the person who accepted. It lives in `lib/address.ts` (fictional), outside `State`, and is returned only by a "yes" response. With no login, this shows the idea; it is not real access control.
 - Skills and checks are fictional demo data and labelled so.
@@ -179,7 +179,7 @@ Expected with the real rules: milk asks Nikki (89.5), Sam (75), Lee (52.5). A ch
 | Owner | Builds | Files | Done when |
 |---|---|---|---|
 | **Maron** · Matching | Rules, scoring, cascade, circle gaps, contact rotation, tests | `lib/match.ts`, `lib/cascade.ts`, `lib/checkin.ts`, tests | Section 4 tests pass |
-| **Veer** · Request flow (brain) | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `docs/pitch.md` | Free text becomes a structured request |
+| **Veer** · Request flow (brain) | AI parsing, personalised asks, pitch and demo script | `lib/parse.ts`, `lib/health.ts`, `docs/pitch.md` | Free text becomes a structured request |
 | **Mo** · Request flow (screen) | `/elder`, voice in and out, check-in buttons, thank-you | `app/elder/**`, `lib/voice.ts` | Gerald can ask, confirm, hear the answer and say thanks |
 | **Shelly** · Volunteer and family | `/v/[id]`, "say hello" prompt, `/family`, signup form if time | `app/v/**`, `app/family/**` | Accept, decline, done work on a phone |
 | **Teammate 5** (name: ___) · Repo and network | Scaffold, types, seed, store, API, `/network`, help clock, integration | `lib/types.ts`, `lib/seed.ts`, `lib/store.ts`, `lib/address.ts`, `app/api/**`, `app/network/**` | Graph follows state changes |

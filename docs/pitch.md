@@ -52,6 +52,7 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 | What if it's an emergency? | Circle is not an emergency service and does not detect emergencies. That is outside this prototype. |
 | What if the AI gets it wrong? | He confirms the words before sending, output is checked against a schema, and there is a keyword fallback. |
 | What if nobody answers? | When a whole wave declines or a minute passes, the next three are asked; if nobody is left, the family coordinator is alerted. |
+| Does it give medical advice? | No diagnosis. If he mentions shaking or dizziness, helpers see a fixed general note on possible causes and when to get help. Real use would need consent and clinical review. |
 | Privacy? | The older person approves their circle. Exact address only goes to whoever accepts. This demo has no login and uses fictional data. |
 | What if he won't use a screen? | He can talk to it, and family can ask on his behalf. |
 
