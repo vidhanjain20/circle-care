@@ -28,11 +28,15 @@ Proposed roles (confirm with the team):
 | 0:00 | Opening line; hand the judge Phone 1 | Gerald's circle in three layers of trust, gently pulsing | Problem |
 | 0:15 | Gerald **says** "I'm out of milk", confirms "Send this?" | Help clock starts. The web replays the working-out: Priya ruled out (too far), then Nikki, Sam, Lee pinpointed and asked. **Wait about 10 s** before anyone answers | Voice, glass-box matching |
 | 0:35 | Sam taps decline. Judge taps accept | Sam's line orange, Nikki's solid green, clock freezes, Lee "Covered" | The judge is Nikki |
-| 0:50 | Wait for the voice | Gerald's screen **says** "Nikki is coming" | Usability |
+| 0:50 | Wait for the voice | Gerald's screen **says** "Nikki would love to help, and is coming" | Usability |
 | 1:00 | Judge taps done. Gerald says thank you | Thank-you appears on the judge's phone | Emotional finish |
 | 1:15 | Gerald: "I'd like a chat" | Same circle reshuffles; Priya is first | One circle, two answers |
 | 1:30 | Show Sam's phone, then the gap warning | "6 days since you checked on Gerald. Say hello?" and "Only 2 people can visit Gerald today. Invite one more." | Care fit, startup potential |
 | 1:45 | Future slide (opt-in sensing), closing line | | Vision |
+
+## Optional: someone reaches out first
+
+Reset, press **Simulate a quiet week** on `/network`, tap yes on the judge's phone, then **Yes, why not** on `/elder`. Say: "Gerald didn't ask. Nikki offered, and he chooses." It is a button standing in for monitoring, so say "simulated".
 
 ## If a feature was cut
 

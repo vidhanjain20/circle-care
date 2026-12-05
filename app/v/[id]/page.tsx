@@ -38,6 +38,11 @@ export default function VolunteerPage() {
   const quiet = wholeDays([me], now);
   const address = request ? addresses[request.id] ?? (typeof window === "undefined" ? "" : sessionStorage.getItem(`address:${request.id}`) ?? "") : "";
 
+  const offered = !!request?.reachOut;
+  async function showAddress() {
+    await post(`/api/requests/${request!.id}/address`, { personId: id });
+  }
+
   async function post(path: string, body: object) {
     setBusy(true);
     setProblem("");
@@ -46,8 +51,9 @@ export default function VolunteerPage() {
       const reply = await r.json();
       if (!r.ok) setProblem(reply.error ?? "That did not work. Please try again.");
       else if (reply.address) {
-        sessionStorage.setItem(`address:${reply.request.id}`, reply.address);
-        setAddresses((all) => ({ ...all, [reply.request.id]: reply.address }));
+        const rid = reply.request?.id ?? request!.id;
+        sessionStorage.setItem(`address:${rid}`, reply.address);
+        setAddresses((all) => ({ ...all, [rid]: reply.address }));
       }
     } catch {
       setProblem("No connection. Please try again.");
@@ -72,14 +78,26 @@ export default function VolunteerPage() {
         {request && invite?.status === "asked" && (
           <>
             <img src="/avatars/gerald.svg" alt="" width={112} height={112} className="mx-auto h-28 w-28 rounded-full" />
-            <h1 className="text-center text-3xl font-extrabold tracking-tight">{elder} {ASK[request.kind]}</h1>
+            <h1 className="text-center text-3xl font-extrabold tracking-tight">{offered ? `Fancy popping in on ${elder}?` : `${elder} ${ASK[request.kind]}`}</h1>
             <p className={`${CARD} text-xl font-bold`}>{words}</p>
             {notes.length > 0 && <p className="rounded-3xl bg-peach p-5 whitespace-pre-line">{notes.join("\n\n")}</p>}
             {why && <p className={CARD}><span className="block text-sm font-bold text-brand">Why you?</span>{why}</p>}
+            <p className="text-center text-sm text-muted">No rush. It stays pending until you answer or someone else says yes.</p>
           </>
         )}
 
-        {request && invite?.status === "accepted" && request.status === "accepted" && (
+        {request && offered && invite?.status === "accepted" && request.status === "accepted" && (
+          !request.welcome ? <h1 className="py-8 text-center text-3xl font-extrabold tracking-tight">Lovely. Checking {elder} fancies a visit…</h1> : (
+            <>
+              <h1 className="rise rounded-3xl bg-yes p-6 text-center text-3xl font-extrabold text-white">{elder} says come on over</h1>
+              {address ? <p className={CARD}><span className="block text-sm font-bold text-yes">Only you were sent this</span>{address}</p>
+                : <button type="button" disabled={busy} onClick={showAddress} className={`${BUTTON} border-brand bg-white text-brand`}>Show the address</button>}
+            </>
+          )
+        )}
+        {request && offered && request.welcome === "no" && invite?.status === "accepted" && <h1 className="text-3xl font-extrabold tracking-tight">Not today. Thank you for offering.</h1>}
+
+        {request && !offered && invite?.status === "accepted" && request.status === "accepted" && (
           <>
             <div className="rise rounded-3xl bg-yes p-6 text-center text-white">
               <h1 className="text-3xl font-extrabold tracking-tight">You&apos;re the one</h1>
@@ -92,7 +110,7 @@ export default function VolunteerPage() {
           </>
         )}
 
-        {request && invite?.status === "accepted" && request.status === "done" && (
+        {request && invite?.status === "accepted" && request.status === "done" && request.welcome !== "no" && (
           request.thankYou ? (
             <div className="rise py-10 text-center">
               <img src="/avatars/gerald.svg" alt="" width={128} height={128} className="mx-auto h-32 w-32 rounded-full" />
@@ -117,11 +135,11 @@ export default function VolunteerPage() {
       <div className="sticky bottom-0 mt-auto flex flex-col gap-3 bg-background py-3">
         {request && invite?.status === "asked" && (
           <>
-            <button type="button" disabled={busy} onClick={() => answer("yes")} className={`${BUTTON} min-h-20 border-yes bg-yes text-2xl text-white`}>Yes, I can</button>
-            <button type="button" disabled={busy} onClick={() => answer("no")} className={`${BUTTON} border-foreground bg-white`}>Not today</button>
+            <button type="button" disabled={busy} onClick={() => answer("yes")} className={`${BUTTON} min-h-20 border-yes bg-yes text-2xl text-white`}>{offered ? "Yes, I'd love to" : "Yes, I can"}</button>
+            <button type="button" disabled={busy} onClick={() => answer("no")} className={`${BUTTON} border-foreground bg-white`}>{offered ? "Not right now" : "Not today"}</button>
           </>
         )}
-        {request && invite?.status === "accepted" && request.status === "accepted" && (
+        {request && invite?.status === "accepted" && request.status === "accepted" && (!offered || request.welcome === "yes") && (
           <button type="button" disabled={busy} onClick={() => post(`/api/requests/${request.id}/complete`, { personId: id })} className={`${BUTTON} min-h-20 border-yes bg-yes text-2xl text-white`}>Mark as done</button>
         )}
       </div>

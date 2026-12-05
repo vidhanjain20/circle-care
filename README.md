@@ -20,7 +20,7 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## Status on `main` (14:45)
+## Status on `main` (14:55)
 
 Everything pushed so far is merged. **`/v` and `/family` are backup screens: owners, replace them with your own work whenever it is ready.**
 
@@ -32,6 +32,7 @@ Everything pushed so far is merged. **`/v` and `/family` are backup screens: own
 | `lib/recommendations/` (V2) | Separate prototype with tests. **Not connected to the app** | Maron |
 | `/v/[id]`, `/family` | **Backup** screens | Shelly |
 | `/network` | Web that opens in trust layers, replays the working-out and pinpoints who is asked | Veer |
+| Offered visits ("quiet week") | New and tested. A demo button stands in for monitoring. See [docs/GOALS.md](docs/GOALS.md) | Veer |
 | Look and feel | Shirley's colours, fonts and photo, applied across the app | Shirley |
 | `prototypes/carecircle/` | Shirley's full UI prototype, runs on its own (see its README) | Shirley |
 | Phones and tunnel | Not tested | Team |

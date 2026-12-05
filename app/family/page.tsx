@@ -14,8 +14,11 @@ export default function FamilyPage() {
 
   const helper = (r: HelpRequest) => state.people.find((p) => p.id === r.invites.find((i) => i.status === "accepted")?.personId)?.name ?? "Someone";
   const describe = (r: HelpRequest) =>
-    r.status === "done" ? `Done: ${helper(r)} helped`
-    : r.status === "accepted" ? `${helper(r)} said yes`
+    r.welcome === "no" ? "Dad said not today to a visit"
+    : r.reachOut && r.status === "matching" ? "Circle has invited people to pop in on Dad"
+    : r.reachOut && r.status === "accepted" ? (r.welcome ? `${helper(r)} is visiting Dad` : `${helper(r)} offered to visit`)
+    : r.status === "done" ? `Done: ${helper(r)} helped`
+    : r.status === "accepted" ? `${helper(r)} would love to ${r.kind === "call" ? "chat with Dad" : "help"}`
     : r.status === "unfilled" ? "Nobody yet: please call Dad"
     : state.log.some((l) => l.includes(r.id)) ? "Everyone has been asked: please call Dad"
     : "Finding someone";
