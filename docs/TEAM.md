@@ -1,93 +1,88 @@
-# Who does what
+# Who does what, in order
 
-Read [PRD.md](../PRD.md) and [OPEN-ISSUES.md](OPEN-ISSUES.md) first. Paste your prompt into Claude Code from the repo folder. Work top to bottom.
+Read [PRD.md](../PRD.md) first. Paste your prompt into Claude Code from the repo folder. Do your rows top to bottom; push after each one.
 
-## Dependencies
+## Handoffs
 
-```
-Teammate 5: scaffold + types + seed + stubs   ← everyone waits for this, push first
-      ├── Maron:  match / cascade / checkin ──┐
-      ├── Veer:   parse / safety ─────────────┼──> Teammate 5 wires into API
-      ├── Mo:     /elder + voice  (uses API) ─┤
-      └── Shelly: /v + /family    (uses API) ─┘
-```
-
-While waiting: Maron and Veer write pure functions and tests against the types in the PRD. Mo and Shelly build screens against a hard-coded `State` object.
+| By | From → to | What is handed over |
+|---|---|---|
+| Done | Teammate 5 → all | Scaffold, types, seed, API, stubs |
+| 13:00 | Maron → all | Real `rank` and cascade |
+| 13:00 | Veer → all | `isEmergency` and keyword parser |
+| 13:00 | Mo, Shelly → Teammate 5 | Screens that send and answer requests |
+| 13:30 | Shelly → Mo | "Done" button (the thank-you needs it) |
+| 14:00 | Maron → Shelly, Teammate 5 | `daysSinceContact` and `circleGaps` |
 
 ---
 
-## Teammate 5 (name: ___): repo and network
+## Teammate 5: network and integration
 
-**Prompt**
-> Read PRD.md and docs/OPEN-ISSUES.md. Scaffold the app in section 6, create lib/types.ts exactly as written, the seed data, the in-memory store, all API routes, and typed stubs for every function in the shared contract, plus empty pages for every route. Do not overwrite README.md, PRD.md, CLAUDE.md, .gitignore or docs/. Commit and push, then build /network with the help clock.
+> Read PRD.md and docs/TEAM.md. The scaffold and API are already pushed. I am Teammate 5. Plan, then build app/network with the help clock, and handle integration.
 
-**First push (urgent)**
-- [ ] Scaffold in a separate folder and copy it in (see [TECH.md](TECH.md#scaffold))
-- [ ] `lib/types.ts` exactly as in the PRD
-- [ ] `lib/seed.ts` with the availability from OPEN-ISSUES
-- [ ] `lib/store.ts` on `globalThis`
-- [ ] Stubs for every contract function; empty page for every route
-- [ ] Push, tell the team
-
-**Then**
-- [ ] All API routes; `GET /api/state` marked `force-dynamic`
-- [ ] Emergency check before parsing; 5 requests per day limit
-- [ ] `/network`: SVG rings by tier, dashed / green / orange lines, reasons, matching log
-- [ ] Help clock: runs from `createdAt`, freezes at `acceptedAt`
-- [ ] Wire in Maron's and Veer's functions as they land
-- [ ] Tunnel tested on a real phone **before 14:30**
+| By | Task |
+|---|---|
+| Done | Scaffold, types, seed, store, all API routes |
+| 13:00 | `/network`: SVG rings by tier; dashed / green / orange lines from live state |
+| 13:30 | Help clock: runs from `createdAt`, freezes at `acceptedAt`. Check the whole flow with everyone |
+| 14:00 | Reasons for ruled-out people, matching log. **Test the tunnel on a real phone** |
+| 14:30 | Everything merged; `npm test && npm run build` passes |
+| 15:00 | Circle gap warnings on `/network`; fix integration bugs |
 
 ## Maron: matching
 
-**Prompt**
-> Read PRD.md and docs/OPEN-ISSUES.md. I am Maron and own Matching. Plan, then build only my files: the rules and scoring in section 4, the cascade, circleGaps and daysSinceContact. Write the required tests first and show me them passing.
+> Read PRD.md and docs/TEAM.md. I am Maron and own Matching. Plan, then build only my files: the rules and scoring in section 4, the cascade, circleGaps and daysSinceContact. lib/cascade.ts already has a starter. Write the required tests first and show me them passing.
 
-- [ ] Agree cascade signatures with Teammate 5
-- [ ] Tests first:
-  - [ ] distant family excluded from errands, included for calls
-  - [ ] unchecked T3 excluded from visits
-  - [ ] second accept rejected
-  - [ ] decline of all three starts a new wave
-- [ ] `rank`, with a plain-English reason for every person (too far, not checked, not available, asked recently)
-- [ ] Cascade: top 3, first yes wins, others "covered", widen, then alert the family coordinator
-- [ ] `daysSinceContact`
-- [ ] `circleGaps`, for example "Only 2 people can visit Gerald today. Invite one more."
+Use relative imports in `lib/` and tests.
 
-## Veer: request-flow brain, pitch
+| By | Task |
+|---|---|
+| 12:45 | Tests first: distant family excluded from errands but included for calls; unchecked T3 excluded from visits; second accept rejected; decline of all three starts a new wave |
+| 13:00 | `rank` with a plain-English reason for every person (too far, not checked, not available, asked recently); cascade tests passing |
+| 13:30 | Check the seed results: milk → Nikki, Sam, Lee; chat afterwards → Priya first |
+| 14:00 | `daysSinceContact` and `circleGaps` ("Only 2 people can visit Gerald today. Invite one more.") |
+| 15:00 | Edge cases and integration bugs with Teammate 5 |
 
-**Prompt**
-> Read PRD.md and docs/OPEN-ISSUES.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts and lib/safety.ts, with a keyword fallback and tests for the 999 rule. docs/pitch.md already has a draft; tighten it.
+## Veer: request-flow brain and pitch
 
-- [ ] `isEmergency` with tests: fall, chest pain, can't breathe, bleeding, stroke; also check "I'm out of milk" is not flagged
-- [ ] Keyword parser **first** (it carries the 13:30 checkpoint): "milk" → `errand`, "chat" / "company" → `call`
-- [ ] Claude parsing with `claude-haiku-5-5`, Zod validation, fall back to keywords on any failure
-- [ ] `draftInvite` using name and relationship, with a template fallback
-- [ ] Pair with Mo on the older person's experience
-- [ ] Update [pitch.md](pitch.md); run the three rehearsals
+> Read PRD.md and docs/TEAM.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts and lib/safety.ts, with a keyword fallback and tests for the 999 rule. lib/safety.ts has a starter and lib/parse.ts a stub. Then tighten docs/pitch.md.
+
+| By | Task |
+|---|---|
+| 13:00 | `isEmergency` tests: fall, chest pain, can't breathe, bleeding, stroke; "I'm out of milk" is not flagged. Solid keyword parser |
+| 14:00 | Claude parsing (`claude-haiku-5-5`), Zod validation, keyword fallback on any failure; `draftInvite` with name and relationship and a template fallback |
+| 14:30 | Pair with Mo on the older person's experience |
+| 15:00 | Update [pitch.md](pitch.md) to match what is actually built; assign demo roles |
+| 15:30 | Run three timed rehearsals; record the backup video |
+| 16:10 | Submit |
 
 ## Mo: older person's screen
 
-**Prompt**
-> Read PRD.md and docs/OPEN-ISSUES.md. I am Mo and own the older person's screen. Plan, then build only app/elder and lib/voice.ts: large buttons, voice with a confirm step, typing fallback, spoken replies, check-in and thank-you.
+> Read PRD.md and docs/TEAM.md. I am Mo and own the older person's screen. Plan, then build only app/elder and lib/voice.ts: large buttons, typing, spoken replies, voice with a confirm step, thank-you and check-in, in the order in docs/TEAM.md.
 
-- [ ] Large buttons plus free text (**Must**)
-- [ ] "Nikki is coming" shown on screen (**Must**)
-- [ ] "Call 999" screen when the API returns `{ emergency: true }`
-- [ ] Microphone button, show the words, "Send this?"
-- [ ] Speak "Nikki is coming" once only, not on every poll
-- [ ] Thank-you: say or tap
-- [ ] Check-in: *Good* / *I'd like company*
+| By | Task |
+|---|---|
+| 13:00 | Large buttons plus free text, sending to `POST /api/requests` (**Must**) |
+| 13:30 | Poll state; show "Nikki is coming"; handle `emergency` ("Call 999"), `needsClarification` and 429 (**Must**) |
+| 14:00 | Voice: microphone button, show words, "Send this?"; speak "Nikki is coming" **once** |
+| 14:30 | Thank-you: say or tap, after the request is done |
+| 15:00 | Check-in: *Good* / *I'd like company* |
 
 ## Shelly: volunteer and family screens
 
-**Prompt**
-> Read PRD.md and docs/OPEN-ISSUES.md. I am Shelly and own the volunteer and family screens. Plan, then build only app/v and app/family, mobile first: accept, decline, done, the thank-you, the "say hello" prompt and circle gaps.
+> Read PRD.md and docs/TEAM.md. I am Shelly and own the volunteer and family screens. Plan, then build only app/v and app/family, mobile first, in the order in docs/TEAM.md.
 
-- [ ] `/v/[id]`: invite message, accept, decline (**Must**)
-- [ ] "Covered" when someone else got there first
-- [ ] Address shown only after accepting; mark done (**Must**)
-- [ ] `/family`: request status and last contact, shows "Done" (**Must**)
-- [ ] Thank-you appears on the volunteer's screen
-- [ ] "Say hello?" prompt with one tap
-- [ ] Circle gaps with an "invite someone" prompt (no real invite)
-- [ ] Signup form only if time
+| By | Task |
+|---|---|
+| 13:00 | `/v/[id]`: invite message, accept, decline (**Must**) |
+| 13:30 | "Covered" state; mark done; show the address returned by a "yes" (**Must**) |
+| 14:00 | `/family`: request status and last contact, shows "Done" (**Must**) |
+| 14:30 | Thank-you appears on the volunteer's screen |
+| 15:00 | Circle gaps with "invite someone" (no real invite); "say hello" prompt; signup form only if time |
+
+## Everyone
+
+| By | Task |
+|---|---|
+| 12:35 | Clone, `npm install`, `npm run dev` |
+| 15:00 | **Freeze.** Pushed and pulled; no new features |
+| 15:30 | Rehearsals: see [DEMO.md](DEMO.md) |

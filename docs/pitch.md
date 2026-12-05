@@ -16,7 +16,7 @@
 | 0:50 | (Let Gerald's screen speak. Say nothing.) |
 | 1:00 | "When it's done, Gerald says thank you, and it reaches the person who helped." |
 | 1:15 | "Now he wants a chat. Same people, different answer: Priya is first." |
-| 1:30 | "Circle also notices quiet. Sam hasn't checked in for six days. And it shows the family the gap: only two people can visit Gerald today." |
+| 1:30 | "Circle also notices quiet. Sam hasn't checked on Gerald for six days. And it shows the family the gap: only two people can visit Gerald today." |
 | 1:45 | "Later, and only if Gerald opts in, sensing could help. Not built, not today. Ask once. Someone you trust says yes." |
 
 ## Why it matters
@@ -29,7 +29,7 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 
 1. The person's **own circle first**.
 2. Matching that **explains itself**: every person has a reason.
-3. **Automatic widening** when nobody answers. *(Only say this if it is built.)*
+3. **Automatic widening** when nobody answers.
 4. Check-ins **steered to whoever has had least contact**. *(Only say this if it is built.)*
 
 ## How it works, in 20 seconds
@@ -51,7 +51,7 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 | Is that response time real? | No. The clock is a demo measurement. |
 | What if it's an emergency? | A keyword rule shows "Call 999" and skips matching. It will not catch everything, and Circle is not an emergency service. |
 | What if the AI gets it wrong? | He confirms the words before sending, output is checked against a schema, and there is a keyword fallback. |
-| What if nobody answers? | The next three are asked; if nobody is left, the family coordinator is alerted. |
+| What if nobody answers? | When a whole wave declines or a minute passes, the next three are asked; if nobody is left, the family coordinator is alerted. |
 | Privacy? | The older person approves their circle. Exact address only goes to whoever accepts. This demo has no login and uses fictional data. |
 | What if he won't use a screen? | He can talk to it, and family can ask on his behalf. |
 

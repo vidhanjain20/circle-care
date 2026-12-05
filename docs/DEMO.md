@@ -1,6 +1,6 @@
 # The ideal live demo (2:00)
 
-Assumes the fixes in [OPEN-ISSUES](OPEN-ISSUES.md) are agreed. Spoken lines are in [pitch.md](pitch.md).
+Spoken lines are in [pitch.md](pitch.md).
 
 ## The stage
 
@@ -25,6 +25,15 @@ Suggested roles (change as you like): one presenter narrates, one plays Gerald a
 | 1:15 | Gerald: "I'd like a chat" | Same circle reshuffles; Priya is first | One circle, two answers |
 | 1:30 | Show Sam's phone, then the gap warning | "6 days since you checked on Gerald. Say hello?" and "Only 2 people can visit Gerald today. Invite one more." | Care fit, startup potential |
 | 1:45 | Future slide (opt-in sensing), closing line | | Vision |
+
+## If a feature was cut
+
+| Cut | Change |
+|---|---|
+| Voice | Gerald types; presenter reads the reply |
+| Thank-you | Skip to the chat request at 1:00 |
+| Circle gaps or quiet prompt | Show only the one that works, or end the demo earlier |
+| `/family` | Point at "Done" on `/network` |
 
 ## 10 minutes before
 
@@ -51,7 +60,7 @@ Suggested roles (change as you like): one presenter narrates, one plays Gerald a
 
 ## Rehearsal (15:00–15:30)
 
-- [ ] Three full timed runs, reset between each
+- [ ] Three full timed runs, reset between each (finished by 15:30)
 - [ ] One run with typing only
 - [ ] Record the backup video from the best run
 - [ ] Someone outside the team plays the judge once, if possible
