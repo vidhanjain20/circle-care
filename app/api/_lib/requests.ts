@@ -69,6 +69,7 @@ export async function createRequest(text: unknown) {
 
   const createdAt = Date.now();
   const parsed = await parseRequest(text.trim());
+  if (state !== getState()) return error("The demo was reset. Please ask again.", 409);
   if (parsed.needsClarification) return Response.json({ needsClarification: parsed.needsClarification });
   if (overLimit(state)) return error("Daily limit of 5 requests reached", 429);
 

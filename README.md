@@ -20,16 +20,16 @@ cp .env.example .env.local      # add the Anthropic key; never commit this file
 npm run dev                     # http://localhost:3000
 ```
 
-## Status at 13:30
+## Status after the 13:30 merge
 
 | Piece | State | Owner |
 |---|---|---|
-| Scaffold, API, daily limit, 60 s widening | Done, on `main` | Teammate 5 |
-| Request parsing, helper messages, health notes | Done, on `veer/request-brain` until merged | Veer |
-| `/elder` screen and voice | Built, on `mo/elder-request-screen` until merged | Mo |
+| Scaffold, API, daily limit, 60 s widening | Done | Teammate 5 |
+| Request parsing, helper messages, health notes | Done, tested | Veer |
+| `/elder` screen and voice | Built; microphone and speech not yet tested on the demo laptop | Mo |
 | `lib/cascade.ts` | **Starter**: runs, needs tests | Maron |
 | `lib/match.ts`, `lib/checkin.ts` | **Stub**: placeholder answers | Maron |
-| `/v/[id]`, `/family`, `/network` | **Empty pages** on `main` | Shelly, Teammate 5 |
+| `/v/[id]`, `/family`, `/network` | **Empty pages** | Shelly, Teammate 5 |
 
 Until Maron's rules land, everyone available is "eligible" with score 0, so Priya is asked about milk. The demo does not work as scripted until this is replaced.
 

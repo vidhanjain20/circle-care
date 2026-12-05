@@ -46,7 +46,7 @@ export const MOCK_VOLUNTEERS: Record<string, VolunteerProfile> = {
   lee: {
     relationship: "Community volunteer",
     approxDistance: "About 2 km away",
-    tasksHappyToDo: ["Visiting", "Reaching things down", "Sitting with you"],
+    tasksHappyToDo: ["Shopping to your door", "Phone calls"],
     availability: "Most afternoons",
     certificates: [{ name: "First aid certificate", selfReported: true }],
   },

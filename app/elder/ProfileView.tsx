@@ -60,7 +60,7 @@ export default function ProfileView({
 
       <Card>
         <h2 className="text-[1.3em] font-bold">Health conditions</h2>
-        <p className="mb-3">Optional. Shared only with the person who comes, so they know what to expect.</p>
+        <p className="mb-3">Optional. Saved on this device only. Helpers cannot see it yet.</p>
         <div className="flex flex-col gap-5">
           {profile.conditions.map((c, i) => (
             <div key={i} className="flex flex-col gap-3 border-t-[3px] border-[#1a1a1a] pt-4">
@@ -153,7 +153,7 @@ export default function ProfileView({
       </Card>
 
       <Card className="bg-[#f1ece2]">
-        <h2 className="text-[1.3em] font-bold mb-3">What a helper will see</h2>
+        <h2 className="text-[1.3em] font-bold mb-3">Preview: what a helper could see (not shared yet)</h2>
         {preview.length === 0 ? (
           <p>Nothing yet.</p>
         ) : (

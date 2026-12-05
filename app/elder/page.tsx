@@ -64,6 +64,7 @@ export default function ElderPage() {
   const [thanksBusy, setThanksBusy] = useState(false);
   const [thanksErr, setThanksErr] = useState(false);
   const spoken = useRef(new Set<string>());
+  const micSession = useRef(0);
   const stopRef = useRef<(() => void) | null>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const [focusArea, setFocusArea] = useState(false);
@@ -81,16 +82,37 @@ export default function ElderPage() {
   // Poll state every second.
   useEffect(() => {
     let alive = true;
+    let inFlight = false; // never let an older reply arrive after a newer one
+    let logLength = 0;
     const tick = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const r = await fetch("/api/state", { cache: "no-store" });
         if (r.ok && alive) {
-          setState((await r.json()) as State);
+          const next = (await r.json()) as State;
+          if (next.log.length < logLength) {
+            // The log only grows, so a shorter one means the demo was reset.
+            micSession.current++;
+            stopRef.current?.();
+            setListening(null);
+            setView("home");
+            setReqId(null);
+            setOutcome(null);
+            setNotice(null);
+            setText("");
+            setThanksText("");
+            setThanksErr(false);
+            setCheckin("open");
+          }
+          logLength = next.log.length;
+          setState(next);
           setNow(Date.now());
         }
       } catch {
         /* keep last known state */
       }
+      inFlight = false;
     };
     tick();
     const id = setInterval(tick, 1000);
@@ -138,7 +160,16 @@ export default function ElderPage() {
   const days = contacts.length && now ? Math.floor((now - Math.max(...contacts)) / DAY) : 0;
   const quiet = days >= 5;
 
+  // Drop any live microphone session so it cannot change the screen later.
+  const cancelMic = () => {
+    micSession.current++;
+    stopRef.current?.();
+    stopRef.current = null;
+    setListening(null);
+  };
+
   const goHome = () => {
+    cancelMic();
     setView("home");
     setReqId(null);
     setOutcome(null);
@@ -166,6 +197,7 @@ export default function ElderPage() {
 
   const send = async (t: string) => {
     if (busy) return;
+    cancelMic();
     setBusy(true);
     try {
       const res = await fetch("/api/requests", {
@@ -182,6 +214,7 @@ export default function ElderPage() {
 
   const answerCheckin = async (answer: "good" | "company") => {
     if (busy) return;
+    cancelMic();
     setBusy(true);
     try {
       const res = await fetch("/api/checkins", {
@@ -226,12 +259,15 @@ export default function ElderPage() {
     let latest = "";
     const setter = target === "ask" ? setText : setThanksText;
     setListening(target);
+    const session = ++micSession.current;
     stopRef.current = listen({
       onText: (t) => {
+        if (session !== micSession.current) return;
         latest = t;
         setter(t);
       },
       onEnd: () => {
+        if (session !== micSession.current) return;
         setListening(null);
         stopRef.current = null;
         if (latest.trim()) {
@@ -239,6 +275,7 @@ export default function ElderPage() {
         }
       },
       onError: (m) => {
+        if (session !== micSession.current) return;
         if (m !== "aborted" && m !== "no-speech") setMicNote("I couldn't hear that. You can type instead.");
       },
     });
@@ -310,7 +347,7 @@ export default function ElderPage() {
     : view !== "request" || !request ? ""
     : request.status === "accepted" ? headline
     : request.status === "done" ? (request && thanksSent[request.id] ? `Thank you sent to ${thanksSent[request.id]}` : doneLine)
-    : request.status === "unfilled" ? "Nobody could come just now. I've let Priya know."
+    : request.status === "unfilled" ? "Nobody could come just now. Please ring Priya."
     : askedLine;
 
   let body: React.ReactNode;
@@ -338,7 +375,7 @@ export default function ElderPage() {
     if (st === "unfilled") {
       body = (
         <div className={`flex flex-col ${gap}`}>
-          <h1 className="text-[1.6em] font-extrabold leading-snug">Nobody could come just now. I&apos;ve let Priya know.</h1>
+          <h1 className="text-[1.6em] font-extrabold leading-snug">Nobody could come just now. Please ring Priya.</h1>
           {youAsked}
           {backBtn}
         </div>
@@ -464,6 +501,7 @@ export default function ElderPage() {
             <textarea
               ref={areaRef}
               rows={4}
+              maxLength={500}
               value={text}
               onChange={(e) => setText(e.target.value)}
               className={`w-full rounded-xl border-[3px] border-[#1a1a1a] bg-white p-4 text-[1.1em] text-[#1a1a1a] ${FOCUS}`}
