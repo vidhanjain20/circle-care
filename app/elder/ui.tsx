@@ -2,7 +2,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export const FOCUS =
-  "focus-visible:outline-[6px] focus-visible:outline-offset-2 focus-visible:outline-[#0b3d91]";
+  "focus-visible:outline-[6px] focus-visible:outline-offset-2 focus-visible:outline-[#28634e]";
 
 export function Btn({
   tall,
@@ -14,8 +14,8 @@ export function Btn({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tall: boolean; variant?: "primary" | "secondary" }) {
   const colours =
     variant === "primary"
-      ? "bg-[#0b3d91] text-white border-[#0b3d91]"
-      : "bg-white text-[#1a1a1a] border-[#1a1a1a]";
+      ? "bg-[#28634e] text-white border-[#28634e]"
+      : "bg-white text-[#24332d] border-[#24332d]";
   return (
     <button
       type="button"
@@ -30,7 +30,7 @@ export function Btn({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border-[3px] border-[#1a1a1a] bg-white p-5 ${className}`}>
+    <section className={`rounded-2xl border-[3px] border-[#24332d] bg-white p-5 ${className}`}>
       {children}
     </section>
   );

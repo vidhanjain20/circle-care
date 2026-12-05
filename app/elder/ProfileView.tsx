@@ -2,7 +2,7 @@
 import { ACCESS_OPTIONS, type ElderProfile, type GenderPref } from "./profile";
 import { Btn, Card, FOCUS } from "./ui";
 
-const field = `w-full rounded-xl border-[3px] border-[#1a1a1a] bg-white p-3 text-[1em] text-[#1a1a1a] ${FOCUS}`;
+const field = `w-full rounded-xl border-[3px] border-[#24332d] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`;
 
 export function helperPreview(p: ElderProfile): string[] {
   const lines: string[] = [];
@@ -63,7 +63,7 @@ export default function ProfileView({
         <p className="mb-3">Optional. Saved on this device only. Helpers cannot see it yet.</p>
         <div className="flex flex-col gap-5">
           {profile.conditions.map((c, i) => (
-            <div key={i} className="flex flex-col gap-3 border-t-[3px] border-[#1a1a1a] pt-4">
+            <div key={i} className="flex flex-col gap-3 border-t-[3px] border-[#24332d] pt-4">
               <label className="block">
                 <span className="font-bold">Condition</span>
                 <input
@@ -111,7 +111,7 @@ export default function ProfileView({
             <label key={o.key} className="flex items-center gap-4" style={{ minHeight: tall ? 80 : 64 }}>
               <input
                 type="checkbox"
-                className={`h-9 w-9 shrink-0 accent-[#0b3d91] ${FOCUS}`}
+                className={`h-9 w-9 shrink-0 accent-[#28634e] ${FOCUS}`}
                 checked={profile.accessibility[o.key]}
                 onChange={(e) => set({ accessibility: { ...profile.accessibility, [o.key]: e.target.checked } })}
               />
@@ -132,7 +132,7 @@ export default function ProfileView({
           <div className="flex flex-col gap-2">
             {[true, false].map((v) => (
               <label key={String(v)} className="flex items-center gap-4" style={{ minHeight: tall ? 80 : 64 }}>
-                <input type="radio" name="community" className={`h-8 w-8 accent-[#0b3d91] ${FOCUS}`} checked={profile.communityOk === v} onChange={() => set({ communityOk: v })} />
+                <input type="radio" name="community" className={`h-8 w-8 accent-[#28634e] ${FOCUS}`} checked={profile.communityOk === v} onChange={() => set({ communityOk: v })} />
                 <span className="font-bold">{v ? "Yes" : "No"}</span>
               </label>
             ))}
@@ -144,7 +144,7 @@ export default function ProfileView({
           <div className="flex flex-col gap-2">
             {([["none", "No preference"], ["women", "Women"], ["men", "Men"]] as [GenderPref, string][]).map(([v, label]) => (
               <label key={v} className="flex items-center gap-4" style={{ minHeight: tall ? 80 : 64 }}>
-                <input type="radio" name="genderpref" className={`h-8 w-8 accent-[#0b3d91] ${FOCUS}`} checked={profile.genderPref === v} onChange={() => set({ genderPref: v })} />
+                <input type="radio" name="genderpref" className={`h-8 w-8 accent-[#28634e] ${FOCUS}`} checked={profile.genderPref === v} onChange={() => set({ genderPref: v })} />
                 <span className="font-bold">{label}</span>
               </label>
             ))}
@@ -152,7 +152,7 @@ export default function ProfileView({
         </fieldset>
       </Card>
 
-      <Card className="bg-[#f1ece2]">
+      <Card className="bg-[#eef5ef]">
         <h2 className="text-[1.3em] font-bold mb-3">Preview: what a helper could see (not shared yet)</h2>
         {preview.length === 0 ? (
           <p>Nothing yet.</p>

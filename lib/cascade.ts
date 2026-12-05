@@ -1,4 +1,4 @@
-// STARTER. Owner: Maron. Just enough for the API to run; test and extend.
+// Legacy lifecycle. V2 uses separate mutual-approval states.
 import type { HelpRequest } from "./types";
 
 export const WAVE_TIMEOUT_MS = 60_000;
@@ -7,6 +7,7 @@ const WAVE_SIZE = 3;
 /** Ids to ask next. An empty list means nobody is left. */
 export function nextWave(request: HelpRequest, now: number): string[] {
   void now;
+  if (request.status !== "matching") return [];
   const asked = new Set(request.invites.map((i) => i.personId));
   return request.candidates
     .filter((c) => c.eligible && !asked.has(c.personId))
@@ -31,5 +32,6 @@ export function respond(request: HelpRequest, personId: string, answer: "yes" | 
 /** Invites carry no timestamp, so wave N is due N timeouts after the request. */
 export function waveExpired(request: HelpRequest, now: number, timeoutMs: number): boolean {
   const wave = Math.max(0, ...request.invites.map((i) => i.wave));
-  return wave > 0 && request.status === "matching" && now - request.createdAt >= wave * timeoutMs;
+  const allDeclined = request.invites.filter(i => i.wave === wave).every(i => i.status === "declined");
+  return wave > 0 && request.status === "matching" && (allDeclined || now - request.createdAt >= wave * timeoutMs);
 }

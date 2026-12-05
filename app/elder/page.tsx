@@ -299,7 +299,7 @@ export default function ElderPage() {
     const v = MOCK_VOLUNTEERS[accepter.personId];
     return (
       <Card>
-        <p className="inline-block rounded-lg border-[3px] border-[#1a1a1a] px-2 text-[0.8em] font-bold mb-2">Demo profile</p>
+        <p className="inline-block rounded-lg border-[3px] border-[#24332d] px-2 text-[0.8em] font-bold mb-2">Demo profile</p>
         <h2 className="text-[1.3em] font-bold">{accepterName}</h2>
         <p>{v?.relationship ?? person?.relationship ?? ""}</p>
         {v && (
@@ -314,7 +314,7 @@ export default function ElderPage() {
                   {v.certificates.map((c) => (
                     <span key={c.name} className="mr-2">
                       {c.name}{" "}
-                      <span className="rounded-lg border-[3px] border-[#1a1a1a] px-2 text-[0.75em] font-bold">self-reported</span>
+                      <span className="rounded-lg border-[3px] border-[#24332d] px-2 text-[0.75em] font-bold">self-reported</span>
                     </span>
                   ))}
                 </dd>
@@ -327,7 +327,7 @@ export default function ElderPage() {
   };
 
   const youAsked = acc.memory && request ? (
-    <p className="rounded-xl border-[3px] border-[#1a1a1a] bg-white p-4"><span className="font-bold">You asked:</span> {request.originalText}</p>
+    <p className="rounded-xl border-[3px] border-[#24332d] bg-white p-4"><span className="font-bold">You asked:</span> {request.originalText}</p>
   ) : null;
 
   const backBtn = (
@@ -357,7 +357,7 @@ export default function ElderPage() {
     body = (
       <div className={`flex flex-col ${gap}`}>
         <h1 className="text-[1.8em] font-extrabold">Send this?</h1>
-        <p className="text-[1.4em] font-bold leading-snug rounded-2xl border-[3px] border-[#1a1a1a] bg-white p-5">{text}</p>
+        <p className="text-[1.4em] font-bold leading-snug rounded-2xl border-[3px] border-[#24332d] bg-white p-5">{text}</p>
         <Btn tall={tall} disabled={busy} onClick={() => send(text.trim())}><span aria-hidden>✅</span> Yes, send it</Btn>
         <Btn tall={tall} variant="secondary" onClick={() => setView("home")}><span aria-hidden>✏️</span> No, change it</Btn>
       </div>
@@ -416,7 +416,7 @@ export default function ElderPage() {
                 maxLength={200}
                 value={thanksText}
                 onChange={(e) => setThanksText(e.target.value)}
-                className={`w-full rounded-xl border-[3px] border-[#1a1a1a] bg-white p-3 text-[1em] text-[#1a1a1a] ${FOCUS}`}
+                className={`w-full rounded-xl border-[3px] border-[#24332d] bg-white p-3 text-[1em] text-[#24332d] ${FOCUS}`}
               />
             </label>
             <Btn tall={tall} className="mt-3" disabled={!thanksText.trim() || thanksBusy} onClick={() => sendThanks(thanksText)}>
@@ -434,7 +434,7 @@ export default function ElderPage() {
           {request && request.invites.length > 0 && (
             <ul className="flex flex-col gap-2">
               {request.invites.map((i) => (
-                <li key={i.personId} className="rounded-xl border-[3px] border-[#1a1a1a] bg-white p-4 flex justify-between gap-3">
+                <li key={i.personId} className="rounded-xl border-[3px] border-[#24332d] bg-white p-4 flex justify-between gap-3">
                   <span className="font-bold">{nameOf(i.personId)}</span>
                   <span>{STATUS_WORDS[i.status]}</span>
                 </li>
@@ -449,7 +449,7 @@ export default function ElderPage() {
     body = (
       <div className={`flex flex-col ${gap}`}>
         {notice && (
-          <p role="alert" className="rounded-2xl border-[3px] border-[#1a1a1a] bg-[#fff3c4] p-4 font-bold">{notice}</p>
+          <p role="alert" className="rounded-2xl border-[3px] border-[#24332d] bg-[#fce8cd] p-4 font-bold">{notice}</p>
         )}
         <Card>
           {checkin === "good" ? (
@@ -477,7 +477,7 @@ export default function ElderPage() {
                 disabled={busy}
                 onClick={() => send(t.text)}
                 style={{ minHeight: tall ? 120 : 96 }}
-                className={`rounded-2xl border-[3px] border-[#1a1a1a] bg-white p-4 flex flex-col items-center justify-center gap-2 font-bold text-[1.1em] text-center disabled:opacity-60 ${FOCUS}`}
+                className={`rounded-2xl border-[3px] border-[#24332d] bg-white p-4 flex flex-col items-center justify-center gap-2 font-bold text-[1.1em] text-center disabled:opacity-60 ${FOCUS}`}
               >
                 <span aria-hidden className="text-[2em]">{t.icon}</span>
                 {t.label}
@@ -504,7 +504,7 @@ export default function ElderPage() {
               maxLength={500}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              className={`w-full rounded-xl border-[3px] border-[#1a1a1a] bg-white p-4 text-[1.1em] text-[#1a1a1a] ${FOCUS}`}
+              className={`w-full rounded-xl border-[3px] border-[#24332d] bg-white p-4 text-[1.1em] text-[#24332d] ${FOCUS}`}
             />
           </label>
           <Btn tall={tall} disabled={!text.trim()} onClick={() => setView("confirm")}><span aria-hidden>➡️</span> Next</Btn>
@@ -514,7 +514,7 @@ export default function ElderPage() {
   }
 
   return (
-    <div style={{ colorScheme: "light", background: "#FFFBF5", color: "#1a1a1a", fontSize: SIZES[sizeIdx].px }} className="min-h-screen leading-snug">
+    <div style={{ colorScheme: "light", background: "#FFFDF7", color: "#24332d", fontSize: SIZES[sizeIdx].px }} className="min-h-screen leading-snug">
       <main className="mx-auto max-w-[640px] px-4 py-6 flex flex-col gap-6">
         <header className="flex flex-col gap-4">
           {view === "home" && <p className="text-[2em] font-extrabold" role="heading" aria-level={1}>Hello {profile.name}</p>}
@@ -528,7 +528,7 @@ export default function ElderPage() {
                   aria-label={`Text size ${s.label}`}
                   onClick={() => setSizeChoice(i)}
                   style={{ minHeight: tall ? 80 : 64, minWidth: 64 }}
-                  className={`rounded-xl border-[3px] border-[#1a1a1a] font-bold px-3 ${sizeIdx === i ? "bg-[#1a1a1a] text-white" : "bg-white"} ${FOCUS}`}
+                  className={`rounded-xl border-[3px] border-[#24332d] font-bold px-3 ${sizeIdx === i ? "bg-[#24332d] text-white" : "bg-white"} ${FOCUS}`}
                 >
                   {sizeIdx === i ? "✓ " : ""}{s.label}
                 </button>
@@ -541,7 +541,7 @@ export default function ElderPage() {
                 aria-checked={readAloud}
                 onClick={() => setReadChoice(!readAloud)}
                 style={{ minHeight: tall ? 80 : 64 }}
-                className={`rounded-xl border-[3px] border-[#1a1a1a] font-bold px-3 ${readAloud ? "bg-[#1a1a1a] text-white" : "bg-white"} ${FOCUS}`}
+                className={`rounded-xl border-[3px] border-[#24332d] font-bold px-3 ${readAloud ? "bg-[#24332d] text-white" : "bg-white"} ${FOCUS}`}
               >
                 <span aria-hidden>🔊</span> Read replies aloud: {readAloud ? "on" : "off"}
               </button>

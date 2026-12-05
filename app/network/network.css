@@ -1,0 +1,27 @@
+/* Judge screen: warm paper, flat colour, no glow. */
+.net .person { cursor: grab; outline: none; }
+.net .person:active { cursor: grabbing; }
+.net .portrait { transition: transform 0.12s ease-out; }
+.net .person:active .portrait { transform: scale(0.95); }
+.net .ring { opacity: 0; }
+.net .person:focus-visible .ring, .net .person[aria-pressed="true"] .ring { opacity: 1; }
+.net .faded { filter: grayscale(1); opacity: 0.45; }
+.net .ribbon { transition: stroke-width 0.35s ease, opacity 0.35s ease, stroke 0.35s ease; }
+.net .march { animation: march 1s linear infinite; }
+.net .badge { animation: fade 0.35s ease both; }
+.net .rise { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.net .press { transition: transform 0.1s ease-out; cursor: pointer; }
+.net .press:active { transform: scale(0.98); }
+
+@keyframes march { to { stroke-dashoffset: -46; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .net .march { animation: none; }
+  .net .rise { animation: fade 0.2s ease both; }
+}
+
+.net .grow-bar { animation: grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: left; }
+@keyframes grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .net .grow-bar { animation: none; } }
