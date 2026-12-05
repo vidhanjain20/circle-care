@@ -94,7 +94,7 @@ export default function NetworkPage() {
           {searching ? (
             <button type="button" onClick={finishSearch} className="press absolute right-0 bottom-0 rounded-full bg-foreground px-5 py-2 text-sm font-bold text-background">Skip (Esc)</button>
           ) : request && (
-            <ul className="pointer-events-none absolute bottom-0 left-0 text-sm font-bold">
+            <ul className="pointer-events-none absolute bottom-0 left-0 rounded-2xl bg-background/90 px-3 py-2 text-sm font-bold">
               {(["asked", "accepted", "declined"] as const).map((k) => (
                 <li key={k} className="flex items-center gap-2">
                   <svg width="46" height="14" aria-hidden="true"><line x1="7" y1="7" x2="39" y2="7" stroke={LOOK[k].colour} strokeWidth="9" strokeDasharray={k === "asked" ? "12 10" : k === "declined" ? "1 14" : undefined} strokeLinecap="round" /></svg>
