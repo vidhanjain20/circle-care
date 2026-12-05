@@ -44,7 +44,7 @@ Use relative imports in `lib/` and tests. Background: [MATCHING.md](MATCHING.md)
 
 ## Veer: request-flow brain and pitch
 
-> Read PRD.md and docs/TEAM.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts (currently a stub), with a keyword fallback and tests. Mo owns app/elder and lib/voice.ts; do not edit them. Then tighten docs/pitch.md.
+> Read PRD.md and docs/TEAM.md. I am Veer and own the request-flow brain. Plan, then build only lib/parse.ts (currently a stub), with a keyword fallback and tests. Mo owns app/elder and lib/voice.ts; do not edit them. Work on a branch, not main. Then tighten docs/pitch.md.
 
 | By | Task |
 |---|---|

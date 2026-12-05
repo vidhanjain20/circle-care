@@ -34,6 +34,8 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 
 ## How it works, in 20 seconds
 
+*Only say the second sentence once real matching is merged.*
+
 "Claude turns what Gerald says into a structured request. Who gets asked is **not** decided by AI: it is a fixed, testable rule on trust, distance, availability and fairness, so we can show the reason for every person."
 
 ## Why a startup (ideas, not results)
@@ -50,9 +52,10 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 | How do you measure impact? | In a pilot: time to first yes, share of requests filled, days between contacts. We have no results yet. |
 | Is that response time real? | No. The clock is a demo measurement. |
 | What if it's an emergency? | Circle is not an emergency service and does not detect emergencies. That is outside this prototype. |
-| What if the AI gets it wrong? | He confirms the words before sending, output is checked against a schema, and there is a keyword fallback. |
+| What if the AI gets it wrong? | Typed and spoken requests are confirmed before sending, AI output is checked against a schema, and there is a keyword fallback. |
 | What if nobody answers? | When a whole wave declines or a minute passes, the next three are asked; if nobody is left, the family coordinator is alerted. |
-| Privacy? | The older person approves their circle. Exact address only goes to whoever accepts. This demo has no login and uses fictional data. |
+| Does it give medical advice? | No diagnosis. If he mentions shaking or dizziness, helpers see a fixed general note on possible causes and when to get help. Real use would need consent and clinical review. |
+| Privacy? | The server returns the exact address only to whoever accepts. Approving who is in the circle is designed but not built. This demo has no login and uses fictional data. |
 | What if he won't use a screen? | He can talk to it, and family can ask on his behalf. |
 
 ## Never say
@@ -62,4 +65,5 @@ Neighbour help matching already exists. We did not invent it. Our angle:
 - That DBS or identity checks are real. All skills and checks are fictional demo data.
 - That it detects falls, diagnoses, or scores loneliness.
 - That we have users, results or real response times.
+- That helpers see Gerald's "My details" profile. It stays on his device.
 - Anything about a feature that was cut. **Re-read this page after the 15:00 freeze.**
